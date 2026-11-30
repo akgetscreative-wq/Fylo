@@ -36,7 +36,10 @@ import androidx.core.content.FileProvider;
 import android.os.StrictMode;
 import android.content.ActivityNotFoundException;
 import android.database.Cursor;
+import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import android.media.MediaScannerConnection;
 import android.webkit.MimeTypeMap;
 import android.webkit.WebView;
@@ -805,7 +808,123 @@ public class FyloServerModule extends ReactContextBaseJavaModule implements Acti
     }
 
     private static final int REQUEST_CODE_FILE_PICKER = 8842;
+    private static final int REQUEST_CODE_FOLDER_PICKER = 8843;
     private SafePromise mPickerPromise;
+    private SafePromise mFolderPickerPromise;
+
+    @ReactMethod
+    public void openNativeFolderPicker(Promise promise) {
+        Activity currentActivity = getCurrentActivity();
+        if (currentActivity == null) {
+            new SafePromise(promise).reject("NO_ACTIVITY", "Current activity is unavailable");
+            return;
+        }
+        if (this.mFolderPickerPromise != null) {
+            this.mFolderPickerPromise.resolve(null);
+            this.mFolderPickerPromise = null;
+        }
+        this.mFolderPickerPromise = new SafePromise(promise);
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            currentActivity.startActivityForResult(intent, REQUEST_CODE_FOLDER_PICKER);
+        } catch (Throwable t) {
+            if (this.mFolderPickerPromise != null) {
+                this.mFolderPickerPromise.reject("FOLDER_PICKER_ERROR", t.getMessage());
+                this.mFolderPickerPromise = null;
+            }
+        }
+    }
+
+    @ReactMethod
+    public void zipFolderToTemp(String folderPath, Promise promise) {
+        SafePromise safePromise = new SafePromise(promise);
+        new Thread(() -> {
+            try {
+                if (folderPath == null || folderPath.trim().isEmpty()) {
+                    safePromise.reject("INVALID_PATH", "Folder path is empty");
+                    return;
+                }
+                File folder = new File(folderPath);
+                if (!folder.exists() || !folder.isDirectory()) {
+                    safePromise.reject("NOT_A_DIR", "Selected path is not a folder");
+                    return;
+                }
+                File outZip = new File(reactContext.getCacheDir(), folder.getName() + ".zip");
+                if (outZip.exists()) outZip.delete();
+                int[] count = {0};
+                try (ZipOutputStream zos = new ZipOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(outZip)))) {
+                    zipLocalDirRecursive(folder, folder.getName(), zos, count);
+                }
+                WritableMap map = Arguments.createMap();
+                map.putString("name", folder.getName() + ".zip");
+                map.putString("path", outZip.getAbsolutePath());
+                map.putDouble("size", outZip.length());
+                map.putInt("fileCount", count[0]);
+                safePromise.resolve(map);
+            } catch (Throwable e) {
+                safePromise.reject("ZIP_ERROR", e.getMessage());
+            }
+        }).start();
+    }
+
+    private void zipLocalDirRecursive(File dir, String baseName, ZipOutputStream zos, int[] count) throws Exception {
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        byte[] buf = new byte[32768];
+        for (File f : children) {
+            String entryName = baseName + "/" + f.getName();
+            if (f.isDirectory()) {
+                zipLocalDirRecursive(f, entryName, zos, count);
+            } else if (f.isFile()) {
+                zos.putNextEntry(new ZipEntry(entryName));
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                    int len;
+                    while ((len = fis.read(buf)) > 0) {
+                        zos.write(buf, 0, len);
+                    }
+                }
+                zos.closeEntry();
+                count[0]++;
+            }
+        }
+    }
+
+    private void zipDocumentTreeRecursive(Uri treeUri, String docId, String basePath, ZipOutputStream zos, int[] count) throws Exception {
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId);
+        String[] projection = new String[]{
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE
+        };
+        try (Cursor c = reactContext.getContentResolver().query(childrenUri, projection, null, null, null)) {
+            if (c == null) return;
+            byte[] buf = new byte[32768];
+            while (c.moveToNext()) {
+                String childDocId = c.getString(0);
+                String name = c.getString(1);
+                String mime = c.getString(2);
+                if (name == null) name = "item";
+                String entryPath = basePath + "/" + name;
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                    zipDocumentTreeRecursive(treeUri, childDocId, entryPath, zos, count);
+                } else {
+                    Uri fileUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, childDocId);
+                    zos.putNextEntry(new ZipEntry(entryPath));
+                    try (java.io.InputStream is = reactContext.getContentResolver().openInputStream(fileUri)) {
+                        if (is != null) {
+                            int len;
+                            while ((len = is.read(buf)) > 0) {
+                                zos.write(buf, 0, len);
+                            }
+                        }
+                    }
+                    zos.closeEntry();
+                    count[0]++;
+                }
+            }
+        }
+    }
 
     @ReactMethod
     public void openNativeFilePicker(boolean allowMultiple, Promise promise) {
@@ -851,6 +970,52 @@ public class FyloServerModule extends ReactContextBaseJavaModule implements Acti
 
     @Override
     public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_CODE_FOLDER_PICKER) {
+            if (mFolderPickerPromise != null) {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    final Uri treeUri = data.getData();
+                    new Thread(() -> {
+                        try {
+                            String rootDocId = DocumentsContract.getTreeDocumentId(treeUri);
+                            String folderName = rootDocId;
+                            int colonIdx = rootDocId.lastIndexOf(':');
+                            if (colonIdx >= 0 && colonIdx + 1 < rootDocId.length()) {
+                                String sub = rootDocId.substring(colonIdx + 1);
+                                int slashIdx = sub.lastIndexOf('/');
+                                folderName = slashIdx >= 0 ? sub.substring(slashIdx + 1) : sub;
+                            }
+                            if (folderName == null || folderName.trim().isEmpty()) folderName = "SharedFolder";
+                            folderName = folderName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                            File outZip = new File(reactContext.getCacheDir(), folderName + ".zip");
+                            if (outZip.exists()) outZip.delete();
+                            int[] count = {0};
+                            try (ZipOutputStream zos = new ZipOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(outZip)))) {
+                                zipDocumentTreeRecursive(treeUri, rootDocId, folderName, zos, count);
+                            }
+                            WritableMap map = Arguments.createMap();
+                            map.putString("name", folderName + ".zip");
+                            map.putString("path", outZip.getAbsolutePath());
+                            map.putDouble("size", outZip.length());
+                            map.putInt("fileCount", count[0]);
+                            if (mFolderPickerPromise != null) {
+                                mFolderPickerPromise.resolve(map);
+                                mFolderPickerPromise = null;
+                            }
+                        } catch (Throwable e) {
+                            Log.e(TAG, "Folder picker zip error: " + e.getMessage(), e);
+                            if (mFolderPickerPromise != null) {
+                                mFolderPickerPromise.reject("FOLDER_ERROR", e.getMessage());
+                                mFolderPickerPromise = null;
+                            }
+                        }
+                    }).start();
+                } else {
+                    mFolderPickerPromise.resolve(null);
+                    mFolderPickerPromise = null;
+                }
+            }
+            return;
+        }
         if (requestCode == REQUEST_CODE_FILE_PICKER) {
             if (mPickerPromise != null) {
                 if (resultCode == Activity.RESULT_OK && data != null) {

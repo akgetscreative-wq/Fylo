@@ -4376,9 +4376,7 @@
             }
         }
     </style>
-    <!-- PeerJS & QRCode.js for Direct In-App Web ShareHub -->
-    <script src="/peerjs.min.js"></script>
-    <script>if (typeof Peer === 'undefined') document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
+    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 
@@ -4786,15 +4784,6 @@
                     </svg>
                     <span>LAN Devices</span>
                 </li>
-                <li class="nav-item" data-target="view-web-sharehub" id="nav-web-sharehub-item">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="2" y1="12" x2="22" y2="12" />
-                        <path
-                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                    <span>Web Share</span>
-                </li>
                 <li class="nav-item" data-target="view-settings" id="nav-settings-item">
                     <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="3" />
@@ -4851,7 +4840,6 @@
                 <nav class="mobile-nav-tabs" id="mobile-nav-tabs">
                     <button class="mobile-tab-btn active" data-target="view-hub"><span>⚡ ShareHub</span></button>
                     <button class="mobile-tab-btn" data-target="view-pc-explorer"><span>📂 PC Drives</span></button>
-                    <button class="mobile-tab-btn" data-target="view-web-sharehub"><span>🌐 Web Share</span></button>
                     <button class="mobile-tab-btn" data-target="view-clipboard"><span>📋 Clipboard</span></button>
                     <button class="mobile-tab-btn" data-target="view-apk"><span>📱 App APK</span></button>
                 </nav>
@@ -5046,182 +5034,7 @@
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span class="bento-card-caption" id="dash-phone-recents-caption">Offline</span>
-                                    <button class="btn btn-sm" id="dash-recents-refresh-btn"
-                                        onclick="fetchAndRenderPhoneRecents(true)"
-                                        style="padding: 3px 8px; font-size: 0.72rem; border-radius: 8px; display: none;"
-                                        title="Refresh recent media">↻</button>
-                                </div>
-                            </div>
-                            <div id="dash-phone-recents-container" class="dash-recents-grid" style="display: none;">
-                            </div>
-                            <div id="dash-phone-recents-empty"
-                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 14px; text-align: center; color: var(--text-light); font-size: 0.8rem; background: rgba(255, 255, 255, 0.02); border-radius: 14px; border: 1.5px dashed var(--border);">
-                                <div style="font-size: 1.6rem; margin-bottom: 6px; opacity: 0.7;">📸</div>
-                                <div style="font-weight: 700; color: var(--text); margin-bottom: 3px;">Recent Photos &
-                                    Videos</div>
-                                <div style="font-size: 0.75rem; opacity: 0.75; max-width: 280px; line-height: 1.4;">
-                                    Connect your phone to preview and access recently captured photos & clips here
-                                    instantly.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. REAL SHARED FILES QUEUE -->
-                    <div class="bento-card dash-card-shared" id="dash-card-shared"
-                        style="display: flex; flex-direction: column;">
-                        <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <span class="card-header-icon">📥</span>
-                                <span id="dash-shared-header-title">Files from Phone</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 6px;">
-                                <button class="bento-icon-btn bento-expand-btn" id="btn-expand-shared-card"
-                                    data-card="dash-card-shared" title="Expand card (⛶)"
-                                    onclick="toggleBentoCardExpand('dash-card-shared')">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        class="expand-icon-svg" style="width:14px; height:14px;">
-                                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                                    </svg>
-                                </button>
-                                <button class="bento-icon-btn bento-close-btn" data-card="dash-card-shared"
-                                    title="Minimise card (Esc)" onclick="collapseExpandedBentoCard()">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        style="width:14px; height:14px;">
-                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                                    </svg>
-                                </button>
-                                <button class="bento-icon-btn" onclick="switchView('view-hub')" title="Open Share Hub">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                                        style="width:14px; height:14px;">
-                                        <line x1="7" y1="17" x2="17" y2="7" />
-                                        <polyline points="7 7 17 7 17 17" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="dash-shared-list" id="dash-shared-list"
-                            style="overflow-y: auto; max-height: 340px; min-height: 140px;">
-                            <div
-                                style="text-align: center; padding: 40px 16px; color: var(--text-light); font-size: 0.85rem;">
-                                <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.6;">📦</div>
-                                <strong>No files shared yet</strong>
-                                <p style="font-size: 0.78rem; opacity: 0.7; margin-top: 4px;">Drop files anywhere to
-                                    start sharing across your LAN</p>
-                            </div>
-                        </div>
-                        <div
-                            style="padding-top: 12px; border-top: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
-                            <span id="dash-shared-count"
-                                style="font-size: 0.8rem; font-weight: 700; color: var(--text-light);">0 files
-                                active</span>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <button class="btn btn-accent" id="dash-save-all-btn"
-                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; display: none;">
-                                    ⬇️ Save All
-                                </button>
-                                <button class="btn"
-                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text);"
-                                    onclick="switchView('view-hub')">
-                                    Share Hub →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. UNIFIED PHONE LINK & CONNECT CARD -->
-                    <div class="dash-col-right" style="display: flex; flex-direction: column;">
-                        <div class="bento-card dash-card-qr-tile" id="dash-card-qr-tile"
-                            style="padding: 18px 20px; display: flex; flex-direction: column; border: 1.5px solid var(--border); background: var(--card-bg); box-shadow: var(--glass-shadow); border-radius: 26px;">
-                            <div class="bento-card-header" style="width: 100%; margin-bottom: 12px;">
-                                <div class="bento-card-title">
-                                    <span class="card-header-icon">📱</span>
-                                    <span>Link Phone</span>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <span id="dash-connected-badge" class="dash-stat-badge live"
-                                        style="font-size: 0.72rem; padding: 2px 8px;">0 Active</span>
-                                    <span id="dash-qr-stat-badge" class="dash-stat-badge live"
-                                        style="font-size: 0.7rem; padding: 2px 7px; display: none;">Ready</span>
-                                </div>
-                            </div>
-
-                            <div id="dash-devices-list"
-                                style="margin-bottom: 10px; font-size: 0.82rem; color: var(--text-light);">
-                                <span style="opacity: 0.75; font-size: 0.76rem;">Scan QR code or enter Web PIN to
-                                    connect phone</span>
-                            </div>
-
-                            <div
-                                style="display: flex; width: 100%; background: rgba(var(--accent-rgb), 0.08); padding: 3px; border-radius: 12px; margin-bottom: 10px; border: 1.5px solid var(--border);">
-                                <button id="dash-qr-tab-lan" onclick="setDashQrMode('lan')"
-                                    style="flex: 1; padding: 6px 0; border: none; border-radius: 9px; font-size: 0.76rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);">
-                                    🏠 Wi-Fi
-                                </button>
-                                <button id="dash-qr-tab-web" onclick="setDashQrMode('web')"
-                                    style="flex: 1; padding: 6px 0; border: none; border-radius: 9px; font-size: 0.76rem; font-weight: 800; background: transparent; color: var(--text-light); cursor: pointer; transition: all 0.2s;">
-                                    🌐 Web PIN
-                                </button>
-                            </div>
-
-                            <div id="dash-qr-lan-box"
-                                style="display: flex; flex-direction: column; align-items: center; width: 100%;">
-                                <div class="dash-qr-square-box"
-                                    style="width: 136px; height: 136px; background: #ffffff; padding: 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.22); margin: 2px 0 6px 0; cursor: pointer; border: 2px solid var(--accent);"
-                                    onclick="showQRModal()" title="Click to view enlarged QR code">
-                                    <div id="dash-qrcode"
-                                        style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;">
-                                    </div>
-                                </div>
-                                <div id="dash-qr-url"
-                                    style="font-size: 0.74rem; font-weight: 800; color: var(--text); word-break: break-all; line-height: 1.2; max-width: 220px; text-align: center; margin-bottom: 4px;">
-                                    Ready
-                                </div>
-                                <div
-                                    style="padding: 2px 8px; border-radius: 8px; background: rgba(var(--accent-rgb), 0.1); border: 1px solid rgba(var(--accent-rgb), 0.28); display: inline-flex; align-items: center; gap: 5px; margin-bottom: 6px;">
-                                    <span style="font-size: 0.7rem; font-weight: 700; color: var(--text-light);">Web
-                                        PIN:</span>
-                                    <span id="dash-lan-web-pin"
-                                        style="font-size: 0.9rem; font-weight: 900; letter-spacing: 2px; color: var(--accent);">------</span>
-                                </div>
-                            </div>
-
-                            <div id="dash-qr-web-box"
-                                style="display: none; flex-direction: column; align-items: center; width: 100%;">
-                                <div
-                                    style="font-size: 0.7rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.6px;">
-                                    6-Digit Web Room PIN
-                                </div>
-                                <div id="dash-web-pin-val"
-                                    style="font-size: 1.8rem; font-weight: 900; letter-spacing: 5px; color: var(--accent); margin: 2px 0;">
-                                    ------
-                                </div>
-                                <div class="dash-qr-square-box"
-                                    style="width: 136px; height: 136px; background: #ffffff; padding: 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.14); margin: 2px 0 6px 0;">
-                                    <div id="dash-web-qrcode"
-                                        style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;">
-                                    </div>
-                                </div>
-                                <div style="display: flex; gap: 6px; margin: 6px 0; width: 100%;">
-                                    <button onclick="pcWebCopyPin()" class="btn btn-sm"
-                                        style="flex: 1; padding: 5px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text); justify-content: center;">
-                                        📋 Copy PIN
-                                    </button>
-                                    <button onclick="pcWebGenerateNewRoom()" class="btn btn-sm"
-                                        style="flex: 1; padding: 5px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text); justify-content: center;">
-                                        🔄 New PIN
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div
-                                style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); width: 100%;">
-                                <button class="btn btn-sm"
-                                    style="flex: 1; padding: 6px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; justify-content: center; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.35); color: #38bdf8;"
-                                    onclick="switchView('view-web-sharehub')" title="Open Web ShareHub">
-                                    <span>🌐 Web Share</span>
-                                </button>
-                                <button class="btn btn-sm" id="dash-open-hotspot-btn"
+                                    <button class="btn btn-sm" id="dash-open-hotspot-btn"
                                     style="flex: 1; padding: 6px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; justify-content: center; background: rgba(255, 94, 126, 0.12); border: 1px solid rgba(255, 94, 126, 0.35); color: #FF5E7E;"
                                     onclick="triggerWindowsHotspotSettings()"
                                     title="Open Windows Mobile Hotspot settings">
@@ -6188,6 +6001,10 @@
                                 style="padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; background: var(--danger); color: var(--danger-text); border: none;">
                                 🗑️ Clear
                             </button>
+                            <button class="btn" id="clipboard-paste-dedicated"
+                                style="padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; background: rgba(var(--accent-rgb), 0.12); color: var(--accent); border: 1.5px solid var(--border-bright);">
+                                📥 Paste from PC
+                            </button>
                             <button class="btn btn-accent" id="clipboard-copy-dedicated"
                                 style="padding: 8px 18px; border-radius: 12px; font-size: 0.85rem;">
                                 📋 Copy to PC Clipboard
@@ -6261,140 +6078,7 @@
                 </div>
             </div>
 
-            <!-- Web ShareHub Dedicated View Panel (Native Embedded Interface) -->
-            <div id="view-web-sharehub" class="view-panel hidden">
-                <div class="web-share-container">
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-                        <div style="display: flex; align-items: center; gap: 14px;">
-                            <div
-                                style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #00F0FF, #8B5CF6); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 4px 16px rgba(0, 240, 255, 0.35);">
-                                🌐</div>
-                            <div>
-                                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 0;">Web
-                                    ShareHub</h2>
-                                <p style="font-size: 0.8rem; color: var(--text-light); margin: 2px 0 0 0;">Zero Cloud
-                                    Storage &middot; Direct Encrypted P2P Transfer (WebRTC)</p>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <div id="pc-web-status-pill" class="dash-stat-badge"
-                                style="background: rgba(255, 210, 63, 0.15); border: 1px solid rgba(255, 210, 63, 0.35); color: #FFD23F; font-size: 0.8rem; padding: 5px 12px; border-radius: 9999px;">
-                                <span id="pc-web-status-dot"
-                                    style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #FFD23F; margin-right: 6px;"></span>
-                                <span id="pc-web-status-text">Waiting for connection...</span>
-                            </div>
-                            <button id="pc-web-disconnect-btn" onclick="pcWebDisconnectSession()" class="btn"
-                                style="display: none; padding: 6px 14px; border-radius: 12px; font-weight: 700; font-size: 0.8rem; background: rgba(255, 94, 126, 0.15); border: 1px solid rgba(255, 94, 126, 0.35); color: #FF5E7E;">
-                                ⛔ Disconnect
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Security Banner -->
-                    <div
-                        style="padding: 10px 16px; border-radius: 12px; background: rgba(0, 245, 160, 0.08); border: 1px solid rgba(0, 245, 160, 0.25); color: #00F5A0; font-size: 0.82rem; font-weight: 600; text-align: center;">
-                        🔒 End-to-End Encrypted via DTLS-SRTP &middot; Peer-to-Peer &middot; No Cloud Storage
-                    </div>
-
-                    <!-- Web Share Grid -->
-                    <div class="web-share-grid">
-                        <!-- Left Column: Room PIN & Pairing QR Code -->
-                        <div class="card"
-                            style="padding: 20px; border-radius: 20px; display: flex; flex-direction: column; gap: 14px; text-align: center;">
-                            <div
-                                style="font-size: 0.78rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.8px;">
-                                Your PC Room PIN
-                            </div>
-                            <div id="pc-web-pin-display"
-                                style="font-size: clamp(1.8rem, 6vw, 2.4rem); font-weight: 900; letter-spacing: clamp(4px, 1.5vw, 8px); color: var(--accent); font-variant-numeric: tabular-nums;">
-                                ------
-                            </div>
-
-                            <!-- QR Code Box -->
-                            <div
-                                style="margin: 0 auto; padding: 10px; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,0.18);">
-                                <div id="pc-web-qr-canvas"
-                                    style="width: 140px; height: 140px; display: flex; align-items: center; justify-content: center;">
-                                </div>
-                            </div>
-                            <div style="font-size: 0.74rem; color: var(--text-light);">
-                                Scan with phone or enter 6-digit PIN on other device
-                            </div>
-
-                            <div style="display: flex; gap: 8px; margin-top: 4px;">
-                                <button onclick="pcWebCopyPin()" class="btn"
-                                    style="flex: 1; padding: 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text);">
-                                    📋 Copy PIN
-                                </button>
-                                <button onclick="pcWebGenerateNewRoom()" class="btn"
-                                    style="flex: 1; padding: 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text);">
-                                    🔄 New PIN
-                                </button>
-                            </div>
-
-                            <!-- Divider: Join Room -->
-                            <div style="border-top: 1px solid var(--border); margin: 6px 0;"></div>
-                            <div style="font-size: 0.75rem; color: var(--text-light); font-weight: 700;">
-                                OR CONNECT TO ANOTHER DEVICE
-                            </div>
-                            <div style="display: flex; gap: 8px;">
-                                <input type="text" id="pc-web-join-input" maxlength="6" placeholder="Enter 6-digit PIN"
-                                    style="flex: 1; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1.5px solid var(--border); color: var(--text); font-size: 0.88rem; text-align: center; letter-spacing: 2px;" />
-                                <button onclick="pcWebJoinRoom()" class="btn btn-accent"
-                                    style="padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 0.8rem;">
-                                    Connect
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Drag & Drop Files & Transfers -->
-                        <div class="card"
-                            style="padding: 20px; border-radius: 20px; display: flex; flex-direction: column; gap: 14px;">
-                            <div style="font-weight: 800; font-size: 1rem; color: var(--text);">
-                                Direct P2P File Transfer
-                            </div>
-
-                            <!-- Drop Zone -->
-                            <div id="pc-web-dropzone" onclick="document.getElementById('pc-web-file-input').click()"
-                                style="padding: 36px 20px; border: 2px dashed rgba(var(--accent-rgb), 0.45); border-radius: 18px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(var(--accent-rgb), 0.05);">
-                                <input type="file" id="pc-web-file-input" multiple style="display: none;"
-                                    onchange="pcWebHandleFileInput(this.files)" />
-                                <div style="font-size: 2.2rem; margin-bottom: 8px;">📤</div>
-                                <div id="pc-web-drop-title"
-                                    style="font-size: 1rem; font-weight: 800; color: var(--text);">
-                                    Drop files here to send
-                                </div>
-                                <div id="pc-web-drop-sub"
-                                    style="font-size: 0.78rem; color: var(--text-light); margin-top: 4px;">
-                                    Files are streamed directly peer-to-peer without server storage
-                                </div>
-                            </div>
-
-                            <!-- Transfer Activity List -->
-                            <div>
-                                <div
-                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                    <span
-                                        style="font-size: 0.82rem; font-weight: 800; color: var(--text-light); text-transform: uppercase;">Transfer
-                                        Activity</span>
-                                    <button onclick="pcWebClearTransfers()" id="pc-web-clear-btn" class="btn"
-                                        style="display: none; padding: 2px 8px; font-size: 0.72rem; border-radius: 8px;">Clear
-                                        Completed</button>
-                                </div>
-                                <div id="pc-web-transfers-list"
-                                    style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto;">
-                                    <div id="pc-web-transfers-empty"
-                                        style="text-align: center; padding: 24px 0; color: var(--text-light); font-size: 0.82rem;">
-                                        No active transfers yet. Connect with a device to send and receive files.
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+            </main>
     </div>
 
     <!-- Floating Multi-Select Action Bar -->
@@ -7461,10 +7145,6 @@
                 loadDashboardData();
             }
 
-            if (targetId === 'view-web-sharehub') {
-                initPcWebShareHub();
-            }
-
             if (targetId === 'view-phone') {
                 if (!isBrowsingPhone) {
                     returnToPhoneList();
@@ -7473,6 +7153,18 @@
 
             if (targetId === 'view-clipboard') {
                 loadClipboard();
+                if (clipboardViewPollTimer) clearInterval(clipboardViewPollTimer);
+                clipboardViewPollTimer = setInterval(() => {
+                    if (currentViewId === 'view-clipboard') {
+                        loadClipboard();
+                    } else {
+                        clearInterval(clipboardViewPollTimer);
+                        clipboardViewPollTimer = null;
+                    }
+                }, 1500);
+            } else if (clipboardViewPollTimer) {
+                clearInterval(clipboardViewPollTimer);
+                clipboardViewPollTimer = null;
             }
         }
 
@@ -7710,1140 +7402,7 @@
         };
 
         // ==========================================
-        // Direct In-App Web ShareHub WebRTC Engine
-        // ==========================================
-        const PC_PEER_PREFIX = 'fylo-sharehub-';
-        const PC_ICE_CONFIG = {
-            iceServers: [
-                { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' },
-                { urls: 'stun:stun3.l.google.com:19302' },
-                { urls: 'stun:stun4.l.google.com:19302' },
-                { urls: 'stun:stun.cloudflare.com:3478' },
-                {
-                    urls: 'turn:openrelay.metered.ca:80',
-                    username: 'openrelay',
-                    credential: 'openrelay'
-                },
-                {
-                    urls: 'turn:openrelay.metered.ca:443',
-                    username: 'openrelay',
-                    credential: 'openrelay'
-                },
-                {
-                    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-                    username: 'openrelay',
-                    credential: 'openrelay'
-                }
-            ],
-            iceCandidatePoolSize: 10
-        };
-
-        let pcWebPeer = null;
-        let pcWebActiveConn = null;
-        let pcWebPin = '';
-        let pcWebIsConnected = false;
-        const pcWebInbound = new Map();
-
-        function pcWebGeneratePin() {
-            return Math.floor(100000 + Math.random() * 900000).toString();
-        }
-
-        window.initPcWebShareHub = function () {
-            if (!pcWebPin) {
-                pcWebPin = pcWebGeneratePin();
-            }
-            const pinDisplay = document.getElementById('pc-web-pin-display');
-            if (pinDisplay) pinDisplay.textContent = pcWebPin;
-
-            const dashPinVal = document.getElementById('dash-web-pin-val');
-            if (dashPinVal) dashPinVal.textContent = pcWebPin;
-            if (typeof apiFetch === 'function' && pcWebPin) {
-                apiFetch('/api/web-pin', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pin: pcWebPin })
-                }).catch(() => { });
-            }
-
-            const lanWebPin = document.getElementById('dash-lan-web-pin');
-            if (lanWebPin) lanWebPin.textContent = pcWebPin;
-
-            // Render QR Code in native view and dashboard
-            try {
-                const qrPayload = `fylo://pair?mode=web&pin=${pcWebPin}`;
-
-                const qrBox = document.getElementById('pc-web-qr-canvas');
-                if (qrBox && typeof QRCode !== 'undefined') {
-                    qrBox.innerHTML = '';
-                    new QRCode(qrBox, {
-                        text: qrPayload,
-                        width: 140,
-                        height: 140,
-                        colorDark: '#0f172a',
-                        colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.M
-                    });
-                }
-
-                const dashQrBox = document.getElementById('dash-web-qrcode');
-                if (dashQrBox && typeof QRCode !== 'undefined') {
-                    dashQrBox.innerHTML = '';
-                    new QRCode(dashQrBox, {
-                        text: qrPayload,
-                        width: 140,
-                        height: 140,
-                        colorDark: '#0f172a',
-                        colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.M
-                    });
-                }
-            } catch (e) {
-                console.warn('pcWeb QR error:', e);
-            }
-
-            // Also reload network QR info so the primary QR embeds the webpin
-            if (typeof loadNetworkInfo === 'function') {
-                loadNetworkInfo().catch(() => { });
-            }
-
-            if (!pcWebPeer || pcWebPeer.destroyed) {
-                setupPcWebPeer();
-            }
-        };
-
-        window.setDashQrMode = function (mode) {
-            const lanTab = document.getElementById('dash-qr-tab-lan');
-            const webTab = document.getElementById('dash-qr-tab-web');
-            const lanBox = document.getElementById('dash-qr-lan-box');
-            const webBox = document.getElementById('dash-qr-web-box');
-
-            if (mode === 'web') {
-                if (lanTab) { lanTab.style.background = 'transparent'; lanTab.style.color = 'var(--text-light)'; lanTab.style.boxShadow = 'none'; }
-                if (webTab) { webTab.style.background = 'linear-gradient(135deg, #2563eb, #1d4ed8)'; webTab.style.color = '#fff'; webTab.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.35)'; }
-                if (lanBox) lanBox.style.display = 'none';
-                if (webBox) webBox.style.display = 'flex';
-                if (!pcWebPin || !pcWebPeer) {
-                    window.initPcWebShareHub();
-                }
-            } else {
-                if (lanTab) { lanTab.style.background = 'linear-gradient(135deg, #2563eb, #1d4ed8)'; lanTab.style.color = '#fff'; lanTab.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.35)'; }
-                if (webTab) { webTab.style.background = 'transparent'; webTab.style.color = 'var(--text-light)'; webTab.style.boxShadow = 'none'; }
-                if (lanBox) lanBox.style.display = 'flex';
-                if (webBox) webBox.style.display = 'none';
-            }
-        };
-
-        let pcWebPendingRemotePin = null;
-
-        function setupPcWebPeer() {
-            if (typeof Peer === 'undefined') {
-                console.warn('PeerJS library not yet loaded, retrying setupPcWebPeer in 500ms...');
-                setTimeout(setupPcWebPeer, 500);
-                return;
-            }
-            if (!pcWebPin) {
-                pcWebPin = pcWebGeneratePin();
-            }
-            const peerId = `${PC_PEER_PREFIX}${pcWebPin}`;
-            if (pcWebPeer && !pcWebPeer.destroyed && pcWebPeer.open) {
-                return;
-            }
-            if (pcWebPeer && !pcWebPeer.destroyed) {
-                try { pcWebPeer.destroy(); } catch (e) { }
-            }
-            try {
-                pcWebPeer = new Peer(peerId, {
-                    host: '0.peerjs.com',
-                    port: 443,
-                    path: '/',
-                    secure: true,
-                    pingInterval: 5000,
-                    config: PC_ICE_CONFIG,
-                    debug: 1
-                });
-                pcWebPeer.on('open', () => {
-                    console.log('pcWebPeer open on signaling server with ID:', peerId);
-                    pcWebUpdateStatus('waiting', 'Ready for phone to connect');
-                    if (pcWebPendingRemotePin) {
-                        const target = pcWebPendingRemotePin;
-                        pcWebPendingRemotePin = null;
-                        window.pcWebJoinRoom(target);
-                    }
-                });
-                pcWebPeer.on('connection', (conn) => {
-                    console.log('pcWebPeer incoming connection:', conn.peer);
-                    pcWebHandleConnection(conn);
-                });
-                pcWebPeer.on('disconnected', () => {
-                    console.warn('pcWebPeer disconnected from signaling. Reconnecting...');
-                    if (pcWebPeer && !pcWebPeer.destroyed) {
-                        try { pcWebPeer.reconnect(); } catch (e) { setupPcWebPeer(); }
-                    }
-                });
-                pcWebPeer.on('error', (err) => {
-                    console.warn('pcWebPeer error:', err);
-                    if (err.type === 'unavailable-id') {
-                        pcWebPin = pcWebGeneratePin();
-                        window.initPcWebShareHub();
-                    } else if (err.type === 'network' || err.type === 'server-error') {
-                        setTimeout(() => {
-                            if (pcWebPeer && !pcWebPeer.destroyed) {
-                                try { pcWebPeer.reconnect(); } catch (e) { setupPcWebPeer(); }
-                            }
-                        }, 3000);
-                    }
-                });
-            } catch (err) {
-                console.warn('setupPcWebPeer error:', err);
-            }
-        }
-
-        function pcWebHandleConnection(conn) {
-            if (pcWebActiveConn) {
-                try { pcWebActiveConn.close(); } catch (e) { }
-            }
-            pcWebActiveConn = conn;
-            try {
-                if (conn.dataChannel) {
-                    conn.dataChannel.binaryType = 'arraybuffer';
-                }
-            } catch (e) { }
-
-            function handlePcWebOpen() {
-                try {
-                    if (conn.dataChannel) {
-                        conn.dataChannel.binaryType = 'arraybuffer';
-                    }
-                } catch (e) { }
-                pcWebIsConnected = true;
-                window._isWebShareConnected = true;
-                const remotePin = conn.peer.replace(PC_PEER_PREFIX, '').replace('fylo-phone-', '');
-                pcWebUpdateStatus('connected', `Connected with Phone (${remotePin})`);
-                showToast(`🌐 Android Phone connected via Web P2P (Room: ${remotePin})`, 'success');
-
-                try {
-                    conn.send(JSON.stringify({ type: 'handshake-ack', client: 'pc', name: 'Fylo Desktop' }));
-                } catch (e) { }
-
-                const disconnectBtn = document.getElementById('pc-web-disconnect-btn');
-                if (disconnectBtn) disconnectBtn.style.display = 'inline-flex';
-                const webIndicator = $('#dash-web-connect-indicator');
-                if (webIndicator) webIndicator.style.display = 'inline-flex';
-
-                const qrStat = document.getElementById('dash-qr-stat-badge');
-                if (qrStat) {
-                    qrStat.textContent = 'Connected (Web)';
-                    qrStat.style.background = 'rgba(16, 185, 129, 0.2)';
-                    qrStat.style.color = '#34d399';
-                }
-
-                // Inject Web P2P phone into mobileDeviceList and update PC Homepage Phone card
-                const webDeviceObj = {
-                    id: 'web-phone-' + remotePin,
-                    name: 'Android Phone',
-                    model: 'Web P2P Channel (PIN ' + remotePin + ')',
-                    online: true,
-                    isWebClient: true,
-                    battery: 100,
-                    ip: 'Encrypted WebRTC P2P',
-                    connectedAt: Date.now()
-                };
-                window._webClientDevice = webDeviceObj;
-
-                if (typeof mobileDeviceList !== 'undefined' && Array.isArray(mobileDeviceList)) {
-                    const existingIdx = mobileDeviceList.findIndex(d => d.id === 'web-phone-' + remotePin || d.isWebClient);
-                    if (existingIdx >= 0) {
-                        mobileDeviceList[existingIdx] = webDeviceObj;
-                    } else {
-                        mobileDeviceList.unshift(webDeviceObj);
-                    }
-                }
-
-                // Update PC Top Navigation Phone indicator
-                const topPhoneVal = $('#top-phone-val');
-                const topPhoneDot = $('#top-phone-dot');
-                if (topPhoneVal) topPhoneVal.textContent = `Phone (Web P2P Room ${remotePin})`;
-                if (topPhoneDot) topPhoneDot.classList.add('live-pulse');
-
-                if (typeof renderDashboardPhoneCard === 'function') {
-                    renderDashboardPhoneCard();
-                }
-            }
-
-            if (conn.open) {
-                handlePcWebOpen();
-            } else {
-                conn.on('open', handlePcWebOpen);
-            }
-
-            conn.on('data', (data) => {
-                pcWebHandleIncomingData(data);
-            });
-
-            conn.on('close', () => {
-                pcWebOnDisconnected();
-            });
-
-            conn.on('error', () => {
-                pcWebOnDisconnected();
-            });
-        }
-
-        function pcWebOnDisconnected() {
-            pcWebIsConnected = false;
-            window._isWebShareConnected = false;
-            window._webClientDevice = null;
-            pcWebActiveConn = null;
-            pcWebUpdateStatus('waiting', 'Waiting for phone to connect...');
-            const disconnectBtn = document.getElementById('pc-web-disconnect-btn');
-            if (disconnectBtn) disconnectBtn.style.display = 'none';
-            const webIndicator = $('#dash-web-connect-indicator');
-            if (webIndicator) webIndicator.style.display = 'none';
-
-            const qrStat = document.getElementById('dash-qr-stat-badge');
-            if (qrStat) {
-                qrStat.textContent = 'Ready';
-                qrStat.style.background = '';
-                qrStat.style.color = '';
-            }
-
-            // Remove Web P2P phone from mobileDeviceList and update PC Homepage Phone card
-            if (typeof mobileDeviceList !== 'undefined' && Array.isArray(mobileDeviceList)) {
-                const idx = mobileDeviceList.findIndex(d => d.isWebClient);
-                if (idx >= 0) {
-                    mobileDeviceList.splice(idx, 1);
-                }
-            }
-
-            const topPhoneVal = $('#top-phone-val');
-            const topPhoneDot = $('#top-phone-dot');
-            if (topPhoneVal) topPhoneVal.textContent = 'No Phone Connected';
-            if (topPhoneDot) topPhoneDot.classList.remove('live-pulse');
-
-            if (typeof renderDashboardPhoneCard === 'function') {
-                renderDashboardPhoneCard();
-            }
-        }
-
-        function pcWebUpdateStatus(state, text) {
-            const pill = document.getElementById('pc-web-status-pill');
-            const dot = document.getElementById('pc-web-status-dot');
-            const label = document.getElementById('pc-web-status-text');
-            if (label) label.textContent = text;
-            if (state === 'connected') {
-                if (pill) {
-                    pill.style.background = 'rgba(16, 185, 129, 0.15)';
-                    pill.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-                    pill.style.color = '#34d399';
-                }
-                if (dot) dot.style.background = '#34d399';
-            } else {
-                if (pill) {
-                    pill.style.background = 'rgba(245, 158, 11, 0.15)';
-                    pill.style.borderColor = 'rgba(245, 158, 11, 0.35)';
-                    pill.style.color = '#fbbf24';
-                }
-                if (dot) dot.style.background = '#fbbf24';
-            }
-        }
-
-        window.pcWebCopyPin = function () {
-            if (navigator.clipboard && pcWebPin) {
-                navigator.clipboard.writeText(pcWebPin).then(() => {
-                    showToast(`Copied Room PIN: ${pcWebPin}`);
-                }).catch(() => { });
-            }
-        };
-
-        window.pcWebGenerateNewRoom = function () {
-            pcWebPin = pcWebGeneratePin();
-            window.initPcWebShareHub();
-            showToast(`Generated new Room PIN: ${pcWebPin}`);
-            if (typeof apiFetch === 'function' && pcWebPin) {
-                apiFetch('/api/web-pin', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pin: pcWebPin })
-                }).catch(() => { });
-            }
-        };
-
-        window.pcWebJoinRoom = function (customPin) {
-            const input = document.getElementById('pc-web-join-input');
-            const targetPin = (customPin || input?.value || '').trim();
-            if (!/^\d{6}$/.test(targetPin)) {
-                showToast("Please enter a valid 6-digit PIN");
-                return;
-            }
-            if (targetPin === pcWebPin) {
-                showToast("Cannot connect to your own PIN");
-                return;
-            }
-            if (!pcWebPeer || pcWebPeer.destroyed || !pcWebPeer.open) {
-                pcWebPendingRemotePin = targetPin;
-                if (!pcWebPeer || pcWebPeer.destroyed) {
-                    setupPcWebPeer();
-                }
-                showToast(`Queueing connection to ${targetPin}...`);
-                pcWebUpdateStatus('waiting', `Preparing connection to Room ${targetPin}...`);
-                return;
-            }
-            const remotePeerId = `${PC_PEER_PREFIX}${targetPin}`;
-            showToast(`Connecting to Room ${targetPin}...`);
-            pcWebUpdateStatus('waiting', `Connecting to Room ${targetPin}...`);
-            try {
-                const conn = pcWebPeer.connect(remotePeerId, { reliable: true, serialization: 'raw' });
-                pcWebHandleConnection(conn);
-            } catch (err) {
-                console.warn('pcWebJoinRoom error:', err);
-                showToast('Failed to connect: ' + err.message);
-            }
-        };
-
-        window.pcWebDisconnectSession = function () {
-            if (pcWebActiveConn) {
-                try { pcWebActiveConn.close(); } catch (e) { }
-            }
-            pcWebOnDisconnected();
-            showToast("Web P2P session disconnected");
-        };
-
-        window.disconnectWebSession = window.pcWebDisconnectSession;
-
-        function pcWebHandleIncomingData(data) {
-            if (typeof data === 'string') {
-                try {
-                    const msg = JSON.parse(data);
-                    if (msg.type === 'handshake-ack') {
-                        console.log('pcWeb handshake ACK received:', msg);
-                        return;
-                    }
-                    if (msg.type === 'file-meta') {
-                        pcWebInbound.set(msg.fileId, {
-                            meta: msg,
-                            chunks: [],
-                            receivedBytes: 0
-                        });
-                        pcWebAddTransferCard(msg.fileId, msg.name, msg.size, 'incoming');
-                    } else if (msg.type === 'file-complete') {
-                        const item = pcWebInbound.get(msg.fileId);
-                        if (item) {
-                            const blob = new Blob(item.chunks, { type: item.meta.mimeType || 'application/octet-stream' });
-                            pcWebFinishInboundFile(msg.fileId, item.meta.name, blob);
-                            pcWebInbound.delete(msg.fileId);
-                        }
-                    }
-                } catch (e) { }
-            } else {
-                // Binary chunk
-                const byteLen = data ? (data.byteLength || data.size || 0) : 0;
-                for (const [fileId, item] of pcWebInbound.entries()) {
-                    if (item.receivedBytes < item.meta.size) {
-                        item.chunks.push(data);
-                        item.receivedBytes += byteLen;
-                        pcWebUpdateTransferProgress(fileId, item.receivedBytes, item.meta.size);
-                        if (item.receivedBytes >= item.meta.size) {
-                            const blob = new Blob(item.chunks, { type: item.meta.mimeType || 'application/octet-stream' });
-                            pcWebFinishInboundFile(fileId, item.meta.name, blob);
-                            pcWebInbound.delete(fileId);
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-
-        const pcWebOutboundQueue = [];
-        let pcWebIsSending = false;
-
-        window.pcWebHandleFileInput = function (files) {
-            if (!files || files.length === 0) return;
-            if (!pcWebActiveConn || !pcWebIsConnected) {
-                showToast("Please connect to a device before sending files");
-                return;
-            }
-            Array.from(files).forEach(file => {
-                pcWebOutboundQueue.push(file);
-            });
-            pcWebProcessOutboundQueue();
-        };
-
-        async function pcWebProcessOutboundQueue() {
-            if (pcWebIsSending || pcWebOutboundQueue.length === 0) return;
-            pcWebIsSending = true;
-            while (pcWebOutboundQueue.length > 0) {
-                if (!pcWebActiveConn || !pcWebIsConnected) {
-                    pcWebOutboundQueue.length = 0;
-                    break;
-                }
-                const file = pcWebOutboundQueue.shift();
-                try {
-                    await pcWebSendSingleFile(file);
-                } catch (err) {
-                    console.warn("Error sending file:", err);
-                }
-            }
-            pcWebIsSending = false;
-        }
-
-        function pcWebSendSingleFile(file) {
-            return new Promise((resolve) => {
-                const fileId = 'web-' + Math.random().toString(36).substring(2, 9);
-                const meta = {
-                    type: 'file-meta',
-                    fileId: fileId,
-                    name: file.name,
-                    size: file.size,
-                    mimeType: file.type || 'application/octet-stream'
-                };
-
-                pcWebAddTransferCard(fileId, file.name, file.size, 'outgoing');
-                try {
-                    pcWebActiveConn.send(JSON.stringify(meta));
-                } catch (e) {
-                    showToast("Failed to send file meta");
-                    return resolve();
-                }
-
-                const chunkSize = 64 * 1024;
-                let offset = 0;
-                const reader = new FileReader();
-
-                function sendNextChunk() {
-                    if (!pcWebActiveConn || !pcWebIsConnected) {
-                        return resolve();
-                    }
-                    if (offset >= file.size) {
-                        try {
-                            pcWebActiveConn.send(JSON.stringify({ type: 'file-complete', fileId }));
-                        } catch (e) { }
-                        pcWebMarkTransferDone(fileId);
-                        showToast(`Sent ${file.name}!`);
-                        return resolve();
-                    }
-                    const slice = file.slice(offset, offset + chunkSize);
-                    reader.onload = (e) => {
-                        try {
-                            if (!pcWebActiveConn || !pcWebIsConnected) {
-                                return resolve();
-                            }
-                            pcWebActiveConn.send(e.target.result);
-                            offset += e.target.result.byteLength;
-                            pcWebUpdateTransferProgress(fileId, offset, file.size);
-
-                            // Backpressure handling
-                            if (pcWebActiveConn.dataChannel && pcWebActiveConn.dataChannel.bufferedAmount > 1024 * 1024) {
-                                setTimeout(sendNextChunk, 35);
-                            } else {
-                                setTimeout(sendNextChunk, 2);
-                            }
-                        } catch (err) {
-                            console.warn("Send chunk error:", err);
-                            resolve();
-                        }
-                    };
-                    reader.readAsArrayBuffer(slice);
-                }
-                setTimeout(sendNextChunk, 15);
-            });
-        }
-
-        function pcWebAddTransferCard(fileId, name, size, direction) {
-            const empty = document.getElementById('pc-web-transfers-empty');
-            if (empty) empty.style.display = 'none';
-            const list = document.getElementById('pc-web-transfers-list');
-            if (!list) return;
-
-            const card = document.createElement('div');
-            card.id = `pc-web-tcard-${fileId}`;
-            card.className = "web-transfer-card";
-            card.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--text);">${direction === 'outgoing' ? '📤' : '📥'} ${name}</div>
-                    <div id="pc-web-pct-${fileId}" style="font-size: 0.75rem; color: var(--text-light); font-weight: 700;">0%</div>
-                </div>
-                <div style="width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden;">
-                    <div id="pc-web-bar-${fileId}" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); border-radius: 3px; transition: width 0.1s ease;"></div>
-                </div>
-                <div id="pc-web-action-${fileId}" style="display: none; margin-top: 4px;"></div>
-            `;
-            list.prepend(card);
-            const clearBtn = document.getElementById('pc-web-clear-btn');
-            if (clearBtn) clearBtn.style.display = 'inline-block';
-        }
-
-        function pcWebUpdateTransferProgress(fileId, current, total) {
-            const pct = Math.min(100, Math.round((current / total) * 100));
-            const pctEl = document.getElementById(`pc-web-pct-${fileId}`);
-            const barEl = document.getElementById(`pc-web-bar-${fileId}`);
-            if (pctEl) pctEl.textContent = `${pct}%`;
-            if (barEl) barEl.style.width = `${pct}%`;
-        }
-
-        function pcWebMarkTransferDone(fileId) {
-            const pctEl = document.getElementById(`pc-web-pct-${fileId}`);
-            if (pctEl) {
-                pctEl.textContent = "Done ✓";
-                pctEl.style.color = "#34d399";
-            }
-        }
-
-        function pcWebFinishInboundFile(fileId, name, blob) {
-            pcWebMarkTransferDone(fileId);
-            const url = URL.createObjectURL(blob);
-            const actionEl = document.getElementById(`pc-web-action-${fileId}`);
-            if (actionEl) {
-                actionEl.style.display = 'block';
-                actionEl.innerHTML = `
-                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-                        <span style="font-size: 0.76rem; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.12); padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.25); display: inline-flex; align-items: center; gap: 4px;">✓ Saved Already</span>
-                        <a href="${url}" download="${name}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.74rem; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; opacity: 0.85;">
-                            Save copy ⤓
-                        </a>
-                    </div>
-                `;
-            }
-
-            // Automatically trigger download/save in PC browser or Electron
-            try {
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = name;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    try { document.body.removeChild(a); } catch (e) { }
-                }, 1000);
-            } catch (e) { }
-
-            showToast(`📥 Received ${name} from phone! Saved to Downloads.`);
-        }
-
-        window.pcWebClearTransfers = function () {
-            const list = document.getElementById('pc-web-transfers-list');
-            if (list) {
-                list.innerHTML = `<div id="pc-web-transfers-empty" style="text-align: center; padding: 24px 0; color: var(--text-light); font-size: 0.82rem;">No active transfers yet. Connect with a device to send and receive files.</div>`;
-            }
-            const clearBtn = document.getElementById('pc-web-clear-btn');
-            if (clearBtn) clearBtn.style.display = 'none';
-        };
-
-        async function loadDashboardData() {
-            try {
-                // 1. Phone Storage & Drives Card on Homepage (Never PC drives)
-                renderDashboardPhoneCard();
-
-                // 2. User & Host Greeting (cached once)
-                if (!window._dashHostNamePopulated) {
-                    const meRes = await apiFetch('/api/me');
-                    if (meRes.ok) {
-                        const meData = await meRes.json();
-                        const greetingUser = $('#dash-greeting-user');
-                        const profileName = $('#top-profile-name-text');
-                        const hostName = meData.name || (meData.isHost ? 'Fylo Host PC' : 'Windows User');
-                        if (greetingUser) greetingUser.textContent = hostName;
-                        if (profileName) profileName.textContent = hostName;
-                        window._dashHostNamePopulated = true;
-                    }
-                }
-
-                // 3. Populate Real Active Shared Files (cached state)
-                const filesRes = await apiFetch('/api/files');
-                if (filesRes.ok) {
-                    const filesData = await filesRes.json();
-                    const sharedFiles = Array.isArray(filesData) ? filesData : (filesData.files || []);
-                    const sharedFilesKey = JSON.stringify(sharedFiles.map(f => f.id || f.name));
-                    if (window._lastDashSharedFilesKey !== sharedFilesKey) {
-                        window._lastDashSharedFilesKey = sharedFilesKey;
-                        const listEl = $('#dash-shared-list');
-                        const countEl = $('#dash-shared-count');
-                        const saveAllBtn = $('#dash-save-all-btn');
-                        if (countEl) countEl.textContent = `${sharedFiles.length} file${sharedFiles.length === 1 ? '' : 's'} active`;
-                        if (saveAllBtn) saveAllBtn.style.display = sharedFiles.length > 0 ? 'inline-block' : 'none';
-
-                        if (listEl) {
-                            if (sharedFiles.length === 0) {
-                                listEl.innerHTML = `
-                                <div style="text-align: center; padding: 36px 16px; color: var(--text-light); font-size: 0.85rem;">
-                                    <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.6;">📦</div>
-                                    <strong>No files shared yet</strong>
-                                    <p style="font-size: 0.78rem; opacity: 0.7; margin-top: 4px;">Drop files anywhere to start sharing across your LAN</p>
-                                </div>
-                            `;
-                            } else {
-                                listEl.innerHTML = '';
-                                const filesToRender = (typeof currentlyExpandedCardId !== 'undefined' && currentlyExpandedCardId === 'dash-card-shared')
-                                    ? sharedFiles
-                                    : sharedFiles.slice(0, 10);
-                                filesToRender.forEach(file => {
-                                    const row = document.createElement('div');
-                                    row.className = 'queue-item-row';
-                                    row.style.display = 'flex';
-                                    row.style.alignItems = 'center';
-                                    row.style.gap = '10px';
-                                    row.style.padding = '10px 12px';
-                                    row.style.borderRadius = '12px';
-                                    row.style.cursor = 'pointer';
-
-                                    const ext = (file.name || '').split('.').pop().toLowerCase();
-                                    const icon = typeof getFileIcon === 'function' ? getFileIcon(ext) : '📄';
-                                    const isDownloaded = localStorage.getItem(`fylo-downloaded-${file.id}`) === 'true';
-
-                                    row.innerHTML = `
-                                    <span style="font-size: 1.3rem; flex-shrink: 0;">${icon}</span>
-                                    <div class="queue-file-meta" style="flex: 1; min-width: 0;">
-                                        <div class="queue-file-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 0.86rem;" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
-                                        <div class="queue-file-size" style="font-size: 0.73rem; color: var(--text-light); margin-top: 2px;">${formatBytes(file.size || 0)}</div>
-                                    </div>
-                                    <button class="btn btn-sm btn-accent dash-dl-btn" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 4px;">
-                                        ${isDownloaded ? '✓ Saved' : '⬇️ Save'}
-                                    </button>
-                                `;
-
-                                    const btn = row.querySelector('.dash-dl-btn');
-                                    const triggerSave = (e) => {
-                                        if (e) e.stopPropagation();
-                                        btn.innerHTML = '⏳ Saving...';
-                                        initializeDownload(file.id, file.name, file.size);
-                                        setTimeout(() => {
-                                            btn.innerHTML = '✓ Saved';
-                                            btn.style.background = 'rgba(16, 185, 129, 0.2)';
-                                            btn.style.color = '#10b981';
-                                            btn.style.border = '1px solid rgba(16, 185, 129, 0.4)';
-                                        }, 1200);
-                                    };
-
-                                    btn.addEventListener('click', triggerSave);
-                                    row.addEventListener('click', (e) => {
-                                        if (e.target.closest('.dash-dl-btn')) return;
-                                        triggerSave(e);
-                                    });
-
-                                    listEl.appendChild(row);
-                                });
-                            }
-                        }
-                    }
-                }
-
-                // Load Remembered Devices
-                loadSavedDevicesList();
-
-                // 5. Populate Connected Devices Count & List
-                const devRes = await apiFetch('/api/devices');
-                const mDevRes = await apiFetch('/api/mobile/devices');
-                let remoteList = [];
-                const seenIps = new Set();
-                const seenIds = new Set();
-
-                // 1. Add online native phones first
-                if (mDevRes.ok) {
-                    const mData = await mDevRes.json();
-                    const mDevs = (Array.isArray(mData) ? mData : Object.values(mData || {})).filter(d => d.online);
-                    // Sort native over web clients
-                    mDevs.sort((a, b) => (a.isWebClient ? 1 : 0) - (b.isWebClient ? 1 : 0));
-                    mDevs.forEach(d => {
-                        const cleanIp = (d.ip || '').replace(/^::ffff:/, '').trim();
-                        if (cleanIp && cleanIp !== '127.0.0.1') {
-                            if (seenIps.has(cleanIp)) return;
-                            seenIps.add(cleanIp);
-                        }
-                        if (d.id && seenIds.has(d.id)) return;
-                        if (d.id) seenIds.add(d.id);
-                        remoteList.push({
-                            id: d.id,
-                            name: d.name || d.model || 'Android Phone',
-                            model: d.model,
-                            ip: cleanIp,
-                            kind: 'android',
-                            battery: d.battery,
-                            isWebClient: !!d.isWebClient
-                        });
-                    });
-                }
-
-                // 2. Add other remote devices from /api/devices (deduplicating by IP and ID)
-                if (devRes.ok) {
-                    const dData = await devRes.json();
-                    const devs = Array.isArray(dData) ? dData : (dData.devices || []);
-                    const remoteDevs = devs.filter(d => !d.isSelf && !d.isHost && d.online);
-                    remoteDevs.forEach(d => {
-                        const cleanIp = (d.ip || '').replace(/^::ffff:/, '').trim();
-                        if (cleanIp && cleanIp !== '127.0.0.1') {
-                            if (seenIps.has(cleanIp)) return;
-                            seenIps.add(cleanIp);
-                        }
-                        if (d.id && seenIds.has(d.id)) return;
-                        if (d.id) seenIds.add(d.id);
-                        remoteList.push({
-                            id: d.id,
-                            name: d.name || 'Remote Client',
-                            model: d.model,
-                            ip: cleanIp,
-                            kind: d.kind,
-                            battery: null,
-                            isWebClient: !!d.isWebClient
-                        });
-                    });
-                }
-
-                const totalDevices = remoteList.length;
-                const badgeEl = $('#dash-connected-badge');
-                const devListEl = $('#dash-devices-list');
-                if (badgeEl) {
-                    badgeEl.textContent = totalDevices === 0 ? 'Ready' : `${totalDevices} Linked`;
-                }
-                if (devListEl) {
-                    if (totalDevices === 0) {
-                        devListEl.innerHTML = '';
-                        devListEl.style.display = 'none';
-                    } else {
-                        devListEl.style.display = 'block';
-                        devListEl.innerHTML = `<div style="display: flex; flex-direction: column; gap: 8px;">${remoteList.map(d => `
-                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 12px; gap: 8px;">
-                                <div style="display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;">
-                                    <span class="pill-dot live-pulse" style="flex-shrink: 0;"></span>
-                                    <div style="display: flex; flex-direction: column; min-width: 0;">
-                                        <span style="font-weight: 700; font-size: 0.82rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                            ${d.kind === 'android' ? '📱 ' : '🌐 '}${escapeHtml(d.name)}
-                                        </span>
-                                        <span style="font-size: 0.7rem; color: var(--text-light); opacity: 0.8;">
-                                            ${d.ip ? escapeHtml(d.ip) : 'LAN Connected'}${d.battery != null ? ` • 🔋${d.battery}%` : ''}
-                                        </span>
-                                    </div>
-                                </div>
-                                <button class="kick-btn" style="padding: 4px 10px; font-size: 0.72rem; border-radius: 8px;" onclick="kickDevice('${escapeHtml(d.id)}')" title="Disconnect device">
-                                    🚫 Kick
-                                </button>
-                            </div>
-                        `).join('')}</div>`;
-                    }
-                }
-            } catch (err) {
-                console.error('Error loading dashboard data:', err);
-            }
-        }
-
-        function toggleSidebar(forceExpand) {
-            const appEl = $('#app');
-            if (appEl) {
-                if (typeof forceExpand === 'boolean') {
-                    if (forceExpand) appEl.classList.remove('sidebar-collapsed');
-                    else appEl.classList.add('sidebar-collapsed');
-                } else {
-                    appEl.classList.toggle('sidebar-collapsed');
-                }
-                const isCollapsed = appEl.classList.contains('sidebar-collapsed');
-                localStorage.setItem('fylo_sidebar_collapsed', isCollapsed ? '1' : '0');
-            }
-        }
-
-        function initSidebarState() {
-            if (localStorage.getItem('fylo_sidebar_collapsed') === '1') {
-                $('#app')?.classList.add('sidebar-collapsed');
-            }
-        }
-
-        async function openHotspotModal() {
-            const modal = $('#hotspot-modal');
-            if (!modal) return;
-            modal.classList.add('active');
-            await loadNetworkInterfaces();
-            await loadNetworkInfo();
-        }
-
-        function closeHotspotModal() {
-            const modal = $('#hotspot-modal');
-            if (modal) modal.classList.remove('active');
-        }
-
-        async function triggerWindowsHotspotSettings() {
-            const btn = $('#hotspot-launch-settings-btn');
-            if (btn) btn.textContent = '⏳ Launching Windows Hotspot Settings...';
-            try {
-                if (typeof window !== 'undefined' && window.require) {
-                    try {
-                        const { shell } = window.require('electron');
-                        shell.openExternal('ms-settings:network-mobilehotspot');
-                    } catch (e) { }
-                }
-                await apiFetch('/api/open-hotspot-settings', { method: 'POST' });
-            } catch (err) {
-                console.error('Failed to open hotspot settings:', err);
-            }
-            setTimeout(async () => {
-                await loadNetworkInterfaces();
-                await loadNetworkInfo();
-                if (btn) btn.textContent = '🚀 Open Windows Hotspot Settings';
-            }, 3000);
-        }
-
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const target = item.getAttribute('data-target');
-                if (target) switchView(target);
-            });
-        });
-
-        // Top Header Bar Event Bindings
-        $('#sidebar-toggle-btn')?.addEventListener('click', toggleSidebar);
-        $('#sidebar-hide-btn')?.addEventListener('click', toggleSidebar);
-        $('#desktop-sidebar-toggle-btn')?.addEventListener('click', () => toggleSidebar(true));
-        $('#top-back-dashboard-btn')?.addEventListener('click', returnToDashboard);
-
-        $('#top-ip-pill')?.addEventListener('click', () => {
-            const url = $('#lan-url')?.textContent || '';
-            if (url) {
-                navigator.clipboard.writeText(url);
-                const valEl = $('#top-ip-val');
-                if (valEl) {
-                    const old = valEl.textContent;
-                    valEl.textContent = 'Copied! ✨';
-                    setTimeout(() => (valEl.textContent = old), 1200);
-                }
-            }
-        });
-
-        $('#top-hotspot-pill')?.addEventListener('click', openHotspotModal);
-        $('#top-mode-pill')?.addEventListener('click', openHotspotModal);
-        $('#top-phone-pill')?.addEventListener('click', () => switchView('view-phone'));
-        $('#top-admin-pill')?.addEventListener('click', () => switchView('view-settings'));
-        $('#top-quick-share-btn')?.addEventListener('click', () => {
-            switchView('view-hub');
-            setTimeout(() => $('#file-input')?.click(), 80);
-        });
-        function showQRModal() {
-            if (typeof isMobile !== 'undefined' && isMobile) {
-                switchView('view-apk');
-                return;
-            }
-            const landing = $('#startup-landing');
-            if (landing) {
-                if (landing.classList.contains('hidden-landing')) {
-                    landing.classList.remove('hidden-landing');
-                    if (typeof loadNetworkInfo === 'function') loadNetworkInfo();
-                } else {
-                    landing.classList.add('hidden-landing');
-                }
-            } else {
-                switchView('view-phone');
-            }
-        }
-        window.showQRModal = showQRModal;
-
-        $('#top-qr-toggle-btn')?.addEventListener('click', showQRModal);
-
-        // Mobile Companion Tabs & Actions
-        document.querySelectorAll('.mobile-tab-btn[data-target]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-target');
-                if (target) switchView(target);
-            });
-        });
-        $('#mobile-theme-toggle')?.addEventListener('click', toggleTheme);
-        $('#mobile-apk-banner-dismiss')?.addEventListener('click', () => {
-            const banner = $('#mobile-apk-banner');
-            if (banner) banner.style.setProperty('display', 'none', 'important');
-        });
-
-        // Startup Landing Interface Bindings
-        $('#landing-enter-dashboard-btn')?.addEventListener('click', enterDashboard);
-        $('#landing-browse-pc-btn')?.addEventListener('click', () => switchView('view-pc-explorer'));
-        $('#landing-open-hotspot-btn')?.addEventListener('click', openHotspotModal);
-        $('#landing-hotspot-pill-btn')?.addEventListener('click', openHotspotModal);
-        $('#landing-clipboard-btn')?.addEventListener('click', () => switchView('view-clipboard'));
-        $('#landing-copy-btn')?.addEventListener('click', () => {
-            const url = $('#lan-url')?.textContent || '';
-            if (url) {
-                navigator.clipboard.writeText(url);
-                const btn = $('#landing-copy-btn');
-                if (btn) {
-                    btn.textContent = 'Copied! ✨';
-                    setTimeout(() => (btn.textContent = '📋 Copy Link'), 1200);
-                }
-            }
-        });
-
-        // Hotspot Modal Bindings
-        $('#open-hotspot-btn')?.addEventListener('click', openHotspotModal);
-        $('#pairing-hotspot-btn')?.addEventListener('click', openHotspotModal);
-        $('#hotspot-modal-close')?.addEventListener('click', closeHotspotModal);
-        $('#hotspot-modal-done-btn')?.addEventListener('click', closeHotspotModal);
-        $('#hotspot-launch-settings-btn')?.addEventListener('click', triggerWindowsHotspotSettings);
-        $('#hotspot-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'hotspot-modal') closeHotspotModal();
-        });
-
-        // Pairing Studio Buttons
-        $('#pairing-copy-btn')?.addEventListener('click', () => {
-            const url = $('#lan-url')?.textContent || '';
-            if (url) {
-                navigator.clipboard.writeText(url);
-                const btn = $('#pairing-copy-btn');
-                if (btn) {
-                    btn.textContent = 'Copied! ✨';
-                    setTimeout(() => (btn.textContent = '📋 Copy Link'), 1200);
-                }
-            }
-        });
-        $('#pairing-explore-pc-btn')?.addEventListener('click', () => {
-            switchView('view-pc-explorer');
-        });
-
-
-        // --- Redesigned Dashboard & Top Pill Navigation Bindings ---
-        document.querySelectorAll('.top-nav-pill[data-target]').forEach(pill => {
-            pill.addEventListener('click', () => {
-                const target = pill.getAttribute('data-target');
-                if (target) switchView(target);
-            });
-        });
-        $('#top-pill-hotspot')?.addEventListener('click', openHotspotModal);
-        $('#top-brand-btn')?.addEventListener('click', () => switchView('view-dashboard'));
-        $('#dash-tile-security')?.addEventListener('click', () => switchView('view-settings'));
-        $('#dash-tile-speed')?.addEventListener('click', openHotspotModal);
-        $('#dash-open-hotspot-btn')?.addEventListener('click', triggerWindowsHotspotSettings);
-
-        $('#dash-queue-files-btn')?.addEventListener('click', () => {
-            switchView('view-hub');
-            setTimeout(() => $('#file-input')?.click(), 80);
-        });
-
-        $('#dash-drop-share-btn')?.addEventListener('click', () => {
-            switchView('view-hub');
-            setTimeout(() => $('#file-input')?.click(), 80);
-        });
-
-        $('#dash-open-hub-link')?.addEventListener('click', () => switchView('view-hub'));
-        $('#dash-save-all-btn')?.addEventListener('click', async () => {
-            try {
-                const res = await apiFetch('/api/files');
-                const files = await res.json();
-                const list = Array.isArray(files) ? files : (files.files || []);
-                if (list.length === 0) return;
-                showToast(`📥 Saving all ${list.length} file(s) to Downloads...`, 'info');
-                for (const f of list) {
-                    await initializeDownload(f.id, f.name, f.size);
-                    await new Promise(r => setTimeout(r, 600));
-                }
-            } catch (e) {
-                showToast('Failed to save files: ' + e.message, 'error');
-            }
-        });
-        $('#dash-open-pairing-btn')?.addEventListener('click', () => {
-            if (isMobile) {
-                switchView('view-apk');
-                return;
-            }
-            const landing = $('#startup-landing');
-            if (landing) {
-                landing.classList.remove('hidden-landing');
-                loadNetworkInfo();
-            } else {
-                switchView('view-phone');
-            }
-        });
-        $('#dash-explore-phone-btn')?.addEventListener('click', () => switchView('view-phone'));
-
-        // Timeline tab filtering
-        document.querySelectorAll('.timeline-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.timeline-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const filter = tab.getAttribute('data-filter');
-                document.querySelectorAll('.timeline-node').forEach(node => {
-                    if (filter === 'all') {
-                        node.style.display = 'flex';
-                    } else if (node.getAttribute('data-type') === filter) {
-                        node.style.display = 'flex';
-                    } else {
-                        node.style.display = 'none';
-                    }
-                });
-            });
-        });
-
-        // Interactive Checklist toggles
-        document.querySelectorAll('.queue-item-row').forEach(row => {
-            row.addEventListener('click', () => {
-                const check = row.querySelector('.queue-check');
-                if (check) check.classList.toggle('checked');
-            });
-        });
-
-        // Search bar in dashboard
-        $('#dash-search-input')?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const query = e.target.value.trim();
-                if (query) {
-                    switchView('view-pc-explorer');
-                    const pcSearch = $('#pc-search-input');
-                    if (pcSearch) {
-                        pcSearch.value = query;
-                        pcSearch.dispatchEvent(new Event('input'));
-                    }
-                }
-            }
-        });
-        $('#dash-filter-btn')?.addEventListener('click', () => {
-            switchView('view-pc-explorer');
-        });
-
-        function showKicked() {
-            $('#kicked-screen').classList.remove('hidden');
-            $('#app').classList.add('hidden');
-        }
-
-        function showToast(msg, type = 'info') {
-            if (!msg) return;
-            let container = document.getElementById('fylo-toast-container');
-            if (!container) {
-                container = document.createElement('div');
-                container.id = 'fylo-toast-container';
-                container.className = 'fylo-toast-container';
-                document.body.appendChild(container);
-            }
-            const toast = document.createElement('div');
-            toast.className = `fylo-toast-pill toast-${type}`;
-            let icon = '✨';
-            if (type === 'success') icon = '✅';
-            else if (type === 'error') icon = '⚠️';
-            else if (type === 'upload') icon = '📤';
-            else if (type === 'download') icon = '📥';
-
-            toast.innerHTML = `<span style="font-size: 1.1rem;">${icon}</span><span>${escapeHtml(msg)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px) scale(0.95)';
-                setTimeout(() => {
-                    if (toast.parentNode) toast.parentNode.removeChild(toast);
-                }, 250);
-            }, 3200);
-        }
-
-        function triggerNotificationAlert(message) {
-            showToast(message, 'info');
-        }
-
-        async function apiFetch(url, opts = {}) {
-            opts.headers = opts.headers || {};
-            opts.headers['x-session-id'] = sessionId;
-            const customName = localStorage.getItem('fylo-client-name');
-            if (customName) {
-                opts.headers['x-client-name'] = encodeURIComponent(customName.trim());
-            }
-            const res = await fetch(url, opts);
-            if (res.status === 403) {
-                let body = {};
-                try { body = await res.json(); } catch { }
-                if (body.error === 'kicked') { showKicked(); throw new Error('kicked'); }
-            }
-            return res;
-        }
+        // Web Share removed (pure fast LAN & Hotspot P2P)
 
         async function loadNetworkInfo() {
             try {
@@ -10067,62 +8626,220 @@
             }
         });
 
+        // ==========================================
+        // UNIFIED LIVE SHARED CLIPBOARD ENGINE
+        // ==========================================
+        let clipboardViewPollTimer = null;
+
         const clipboardEl = $('#clipboard-text');
+        const dedicatedClipboardEl = $('#clipboard-text-dedicated');
+
+        function updateClipboardStats(text) {
+            const stats = $('#clipboard-stats');
+            if (!stats) return;
+            const len = (text || '').length;
+            const words = (text || '').trim() ? (text || '').trim().split(/\s+/).length : 0;
+            stats.textContent = `${len} characters • ${words} words`;
+        }
+
+        async function saveClipboardText() {
+            try {
+                const hubEl = $('#clipboard-text');
+                const dedEl = $('#clipboard-text-dedicated');
+                const text = (dedEl ? dedEl.value : (hubEl ? hubEl.value : '')) || '';
+
+                // Keep both elements strictly in sync
+                if (hubEl && hubEl.value !== text) hubEl.value = text;
+                if (dedEl && dedEl.value !== text) dedEl.value = text;
+                updateClipboardStats(text);
+
+                await apiFetch('/api/clipboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text,
+                        updatedBy: isElectron ? 'Windows PC' : 'Web Companion'
+                    })
+                });
+
+                // If running in Electron, write directly to the Windows OS clipboard
+                if (isElectron) {
+                    try {
+                        const { clipboard } = require('electron');
+                        if (clipboard && clipboard.readText() !== text) {
+                            clipboard.writeText(text);
+                        }
+                    } catch (e) { }
+                }
+
+                const stats = $('#clipboard-stats');
+                if (stats) {
+                    const len = text.length;
+                    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                    stats.innerHTML = `${len} characters • ${words} words <span style="color:var(--accent-lime); margin-left:8px; font-weight:700;">● Synced</span>`;
+                }
+            } catch (err) {
+                console.warn('saveClipboardText error:', err);
+            } finally {
+                clipboardDirty = false;
+            }
+        }
 
         async function loadClipboard() {
             try {
                 const res = await apiFetch('/api/clipboard');
+                if (!res.ok) return;
                 const data = await res.json();
-                const dedicatedClipboardEl = $('#clipboard-text-dedicated');
-                if (!clipboardDirty && data.text !== clipboardEl.value) {
-                    clipboardEl.value = data.text;
-                    if (dedicatedClipboardEl) {
-                        dedicatedClipboardEl.value = data.text;
-                        updateClipboardStats(data.text);
+                const hubEl = $('#clipboard-text');
+                const dedEl = $('#clipboard-text-dedicated');
+                const serverText = data.text !== undefined ? data.text : '';
+
+                // Only update DOM if the user is not actively typing
+                if (!clipboardDirty) {
+                    if (hubEl && hubEl.value !== serverText) {
+                        hubEl.value = serverText;
                     }
-                    const syncEnabled = localStorage.getItem('fylo-clipboard-sync-enabled') === 'true';
-                    if (syncEnabled) {
+                    if (dedEl && dedEl.value !== serverText) {
+                        dedEl.value = serverText;
+                        updateClipboardStats(serverText);
+                    }
+
+                    // Automatic Host OS Clipboard Sync (default enabled)
+                    const syncEnabled = localStorage.getItem('fylo-clipboard-sync-enabled') !== 'false';
+                    if (syncEnabled && serverText) {
                         if (isElectron) {
                             try {
                                 const { clipboard } = require('electron');
-                                if (data.text !== clipboard.readText()) {
-                                    clipboard.writeText(data.text);
+                                if (clipboard && clipboard.readText() !== serverText) {
+                                    clipboard.writeText(serverText);
                                 }
                             } catch (e) { }
-                        } else {
-                            if (document.hasFocus() && navigator.clipboard && navigator.clipboard.writeText) {
-                                try {
-                                    await navigator.clipboard.writeText(data.text);
-                                } catch (e) { }
-                            }
+                        } else if (document.hasFocus() && navigator.clipboard && navigator.clipboard.writeText) {
+                            try {
+                                await navigator.clipboard.writeText(serverText);
+                            } catch (e) { }
                         }
                     }
-                } else if (dedicatedClipboardEl && !clipboardDirty && data.text !== dedicatedClipboardEl.value) {
-                    dedicatedClipboardEl.value = data.text;
-                    updateClipboardStats(data.text);
                 }
-                $('#clipboard-meta').textContent = data.updatedBy ? `Last edited by ${data.updatedBy}` : 'Text sharing sync block';
+
+                const meta = $('#clipboard-meta');
+                if (meta) {
+                    meta.textContent = data.updatedBy ? `Last synced from ${data.updatedBy}` : 'Text sharing sync block';
+                }
+            } catch (e) {
+                console.warn('loadClipboard error:', e);
+            }
+        }
+
+        async function copySharedClipboardToSystem(buttonEl) {
+            const dedEl = $('#clipboard-text-dedicated');
+            const hubEl = $('#clipboard-text');
+            const text = (dedEl ? dedEl.value : (hubEl ? hubEl.value : '')) || '';
+
+            let success = false;
+            if (isElectron) {
+                try {
+                    const { clipboard } = require('electron');
+                    if (clipboard) {
+                        clipboard.writeText(text);
+                        success = true;
+                    }
+                } catch (e) { }
+            }
+
+            if (!success && navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    success = true;
+                } catch (e) { }
+            }
+
+            if (!success) {
+                fallbackCopy(text);
+                success = true;
+            }
+
+            if (buttonEl) {
+                const orig = buttonEl.innerHTML;
+                buttonEl.innerHTML = 'Copied! ✨';
+                setTimeout(() => { buttonEl.innerHTML = orig; }, 1400);
+            }
+            triggerNotificationAlert('📋 Copied to PC Clipboard');
+        }
+
+        async function pasteFromSystemToSharedClipboard(buttonEl) {
+            let text = '';
+            if (isElectron) {
+                try {
+                    const { clipboard } = require('electron');
+                    if (clipboard) text = clipboard.readText();
+                } catch (e) { }
+            }
+            if (!text && navigator.clipboard && navigator.clipboard.readText) {
+                try {
+                    text = await navigator.clipboard.readText();
+                } catch (e) { }
+            }
+
+            if (text) {
+                const dedEl = $('#clipboard-text-dedicated');
+                const hubEl = $('#clipboard-text');
+                if (dedEl) dedEl.value = text;
+                if (hubEl) hubEl.value = text;
+                updateClipboardStats(text);
+                clipboardDirty = false;
+                await saveClipboardText();
+                if (buttonEl) {
+                    const orig = buttonEl.innerHTML;
+                    buttonEl.innerHTML = 'Pasted! ✨';
+                    setTimeout(() => { buttonEl.innerHTML = orig; }, 1400);
+                }
+                triggerNotificationAlert('📋 Pasted & Synced to Shared Clipboard');
+            } else {
+                triggerNotificationAlert('⚠️ System Clipboard is empty');
+            }
+        }
+
+        async function clearSharedClipboard() {
+            const hubEl = $('#clipboard-text');
+            const dedEl = $('#clipboard-text-dedicated');
+            if (hubEl) hubEl.value = '';
+            if (dedEl) dedEl.value = '';
+            updateClipboardStats('');
+            clipboardDirty = false;
+            try {
+                await apiFetch('/api/clipboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: '', updatedBy: isElectron ? 'Windows PC' : 'Web Companion' })
+                });
+                loadClipboard();
+                triggerNotificationAlert('🧹 Clipboard Cleared');
             } catch (e) { }
         }
 
         async function tryAutoReadClipboard() {
             if (isElectron) return;
-            if (localStorage.getItem('fylo-clipboard-sync-enabled') !== 'true') return;
+            if (localStorage.getItem('fylo-clipboard-sync-enabled') === 'false') return;
             try {
                 if (navigator.clipboard && navigator.clipboard.readText) {
                     const text = await navigator.clipboard.readText();
-                    if (text && text !== clipboardEl.value) {
-                        clipboardEl.value = text;
+                    const hubEl = $('#clipboard-text');
+                    if (text && (!hubEl || text !== hubEl.value)) {
+                        if (hubEl) hubEl.value = text;
+                        const dedEl = $('#clipboard-text-dedicated');
+                        if (dedEl) dedEl.value = text;
+                        updateClipboardStats(text);
                         await apiFetch('/api/clipboard', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ text })
+                            body: JSON.stringify({ text, updatedBy: 'Web Companion' })
                         });
                         loadClipboard();
                     }
                 }
             } catch (e) {
-                console.warn("Auto-read clipboard failed:", e);
+                console.warn("Auto-read clipboard notice:", e.message);
             }
         }
 
@@ -10133,47 +8850,39 @@
             }
         });
 
-        clipboardEl.addEventListener('input', () => {
-            clipboardDirty = true;
-            clearTimeout(clipboardSaveTimer);
-            clipboardSaveTimer = setTimeout(async () => {
-                try {
-                    await apiFetch('/api/clipboard', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text: clipboardEl.value })
-                    });
-                    clipboardDirty = false;
-                    loadClipboard();
-                } catch (e) { }
-            }, 500);
-        });
+        // Wire inputs with debouncing
+        if (clipboardEl) {
+            clipboardEl.addEventListener('input', () => {
+                clipboardDirty = true;
+                const dedEl = $('#clipboard-text-dedicated');
+                if (dedEl) {
+                    dedEl.value = clipboardEl.value;
+                    updateClipboardStats(dedEl.value);
+                }
+                clearTimeout(clipboardSaveTimer);
+                clipboardSaveTimer = setTimeout(saveClipboardText, 450);
+            });
+        }
 
-        $('#clipboard-clear').addEventListener('click', async () => {
-            clipboardEl.value = '';
-            try {
-                await apiFetch('/api/clipboard', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: '' })
-                });
-                loadClipboard();
-                triggerNotificationAlert('🧹 Clipboard Cleared');
-            } catch (e) { }
-        });
+        if (dedicatedClipboardEl) {
+            dedicatedClipboardEl.addEventListener('input', () => {
+                clipboardDirty = true;
+                const hubEl = $('#clipboard-text');
+                if (hubEl) hubEl.value = dedicatedClipboardEl.value;
+                updateClipboardStats(dedicatedClipboardEl.value);
+                clearTimeout(clipboardSaveTimer);
+                clipboardSaveTimer = setTimeout(saveClipboardText, 450);
+            });
+        }
 
-        $('#clipboard-copy').addEventListener('click', () => {
-            const text = clipboardEl.value;
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(() => {
-                    handleCopySuccess();
-                }).catch(() => {
-                    fallbackCopy(text);
-                });
-            } else {
-                fallbackCopy(text);
-            }
-        });
+        // Wire button listeners for Hub
+        $('#clipboard-clear')?.addEventListener('click', clearSharedClipboard);
+        $('#clipboard-copy')?.addEventListener('click', function () { copySharedClipboardToSystem(this); });
+
+        // Wire button listeners for Dedicated View
+        $('#clipboard-clear-dedicated')?.addEventListener('click', clearSharedClipboard);
+        $('#clipboard-copy-dedicated')?.addEventListener('click', function () { copySharedClipboardToSystem(this); });
+        $('#clipboard-paste-dedicated')?.addEventListener('click', function () { pasteFromSystemToSharedClipboard(this); });
 
         function fallbackCopy(text) {
             const tmp = document.createElement('textarea');
@@ -10193,8 +8902,9 @@
         }
 
         function handleCopySuccess() {
-            $('#clipboard-copy').textContent = 'copied!';
-            setTimeout(() => { $('#clipboard-copy').textContent = '📋 Copy to Device'; }, 1200);
+            const btn = $('#clipboard-copy');
+            if (btn) btn.textContent = 'Copied!';
+            setTimeout(() => { if (btn) btn.textContent = 'Copy'; }, 1500);
         }
 
         async function kickDevice(id) {
@@ -12176,49 +10886,8 @@
         });
 
         // ==========================================
-        // Dedicated Live Clipboard Logic
-        // ==========================================
-        const dedicatedClipboardEl = $('#clipboard-text-dedicated');
-        function updateClipboardStats(text) {
-            const stats = $('#clipboard-stats');
-            if (!stats) return;
-            const len = (text || '').length;
-            const words = (text || '').trim() ? (text || '').trim().split(/\s+/).length : 0;
-            stats.textContent = `${len} characters • ${words} words`;
-        }
+        // Dedicated Live Clipboard wired via Unified Engine above
 
-        if (dedicatedClipboardEl) {
-            dedicatedClipboardEl.addEventListener('input', () => {
-                clipboardDirty = true;
-                if (clipboardEl) clipboardEl.value = dedicatedClipboardEl.value;
-                updateClipboardStats(dedicatedClipboardEl.value);
-                clearTimeout(clipboardSaveTimer);
-                clipboardSaveTimer = setTimeout(saveClipboardText, 500);
-            });
-        }
-
-        $('#clipboard-copy-dedicated')?.addEventListener('click', async () => {
-            const text = dedicatedClipboardEl ? dedicatedClipboardEl.value : '';
-            if (navigator.clipboard) {
-                await navigator.clipboard.writeText(text);
-                const btn = $('#clipboard-copy-dedicated');
-                if (btn) {
-                    btn.textContent = 'Copied! ✨';
-                    setTimeout(() => (btn.textContent = '📋 Copy to PC Clipboard'), 1200);
-                }
-            }
-        });
-
-        $('#clipboard-clear-dedicated')?.addEventListener('click', async () => {
-            if (dedicatedClipboardEl) dedicatedClipboardEl.value = '';
-            if (clipboardEl) clipboardEl.value = '';
-            updateClipboardStats('');
-            await apiFetch('/api/clipboard', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: '' })
-            });
-        });
 
         // ==========================================
         // Admin Change Password Logic
@@ -13274,7 +11943,7 @@
                 await loadClipboard();
                 await loadPCQuickAccess();
                 await loadDashboardData();
-                if (typeof initPcWebShareHub === 'function') initPcWebShareHub();
+                
                 await initSettingsFolder();
                 initSettingsClipboardSync();
                 initSettingsClientName();

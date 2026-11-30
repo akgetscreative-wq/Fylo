@@ -217,10 +217,12 @@ public class FyloForegroundService extends Service {
                 NotificationChannel channel = new NotificationChannel(
                         CHANNEL_ID,
                         "Fylo Background Service",
-                        NotificationManager.IMPORTANCE_HIGH
+                        NotificationManager.IMPORTANCE_LOW
                 );
-                channel.setDescription("Keeps Fylo server running when phone is locked");
-                channel.setShowBadge(true);
+                channel.setDescription("Keeps Fylo server running silently in the background");
+                channel.setShowBadge(false);
+                channel.setSound(null, null);
+                channel.enableVibration(false);
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                 NotificationManager manager = getSystemService(NotificationManager.class);
                 if (manager != null) {
@@ -252,11 +254,13 @@ public class FyloForegroundService extends Service {
         int iconRes = android.R.drawable.stat_sys_upload;
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Fylo Mobile Server Active")
-                .setContentText("Listening on port " + port + " • Screen can be locked")
+                .setContentTitle("Fylo Server Ready")
+                .setContentText("Background transfer service active")
                 .setSmallIcon(iconRes)
                 .setOngoing(true)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE);
 

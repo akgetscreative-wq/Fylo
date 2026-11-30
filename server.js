@@ -1297,6 +1297,66 @@ app.delete('/api/files/:id', (req, res) => {
     res.json({ success: true });
 });
 
+// Direct binary stream upload from Phone/Web -> PC downloadFolder + ShareHub registry
+app.post('/api/upload', requireClientAuthorized, (req, res) => {
+    try {
+        const rawName = req.query.name || req.headers['x-file-name'] || `fylo_${Date.now()}.bin`;
+        const safeName = path.basename(String(rawName)).replace(/[<>:"/\\|?*]/g, '_');
+        if (!fs.existsSync(downloadFolder)) {
+            fs.mkdirSync(downloadFolder, { recursive: true });
+        }
+        let destPath = path.join(downloadFolder, safeName);
+        if (fs.existsSync(destPath)) {
+            const ext = path.extname(safeName);
+            const base = path.basename(safeName, ext);
+            destPath = path.join(downloadFolder, `${base}_${Date.now()}${ext}`);
+        }
+        const finalName = path.basename(destPath);
+        const ws = fs.createWriteStream(destPath);
+        let writtenBytes = 0;
+
+        req.on('data', (chunk) => {
+            writtenBytes += chunk.length;
+        });
+
+        req.pipe(ws);
+
+        ws.on('finish', () => {
+            const fileId = crypto.randomBytes(8).toString('hex') + Date.now().toString(36);
+            let sizeLabel = writtenBytes + ' B';
+            if (writtenBytes >= 1024 * 1024 * 1024) sizeLabel = (writtenBytes / (1024 * 1024 * 1024)).toFixed(1) + ' GB';
+            else if (writtenBytes >= 1024 * 1024) sizeLabel = (writtenBytes / (1024 * 1024)).toFixed(1) + ' MB';
+            else if (writtenBytes >= 1024) sizeLabel = (writtenBytes / 1024).toFixed(1) + ' KB';
+
+            const ext = finalName.includes('.') ? finalName.split('.').pop().toLowerCase() : '';
+            const senderName = req.headers['x-device-name'] || req.query.deviceName || 'Android Phone';
+            const entry = {
+                id: fileId,
+                name: finalName,
+                size: writtenBytes,
+                sizeLabel,
+                ext,
+                type: ext === 'zip' ? 'archive' : 'file',
+                path: destPath,
+                uploadedBy: senderName,
+                sharedAt: Date.now(),
+                downloadUrl: `/api/download/${fileId}`,
+                ownerSessionId: 'mobile'
+            };
+            fileRegistry.unshift(entry);
+            res.json({ success: true, entry, savedPath: destPath });
+        });
+
+        ws.on('error', (err) => {
+            console.error('Direct upload write error:', err);
+            if (!res.headersSent) res.status(500).json({ error: err.message });
+        });
+    } catch (e) {
+        console.error('Upload error:', e);
+        if (!res.headersSent) res.status(500).json({ error: e.message });
+    }
+});
+
 app.get('/api/clipboard', (req, res) => {
     res.json({ text: clipboardText, updatedBy: clipboardUpdatedBy });
 });
@@ -1319,10 +1379,10 @@ app.post('/api/clipboard', (req, res) => {
     } catch(e) {
         console.warn("Failed to write to host clipboard:", e.message);
     }
-    res.json({ success: true });
+    res.json({ success: true, text: clipboardText, updatedBy: clipboardUpdatedBy });
 });
 
-let clipboardSyncEnabled = false;
+let clipboardSyncEnabled = true;
 let lastSystemClipboardText = "";
 try {
     lastSystemClipboardText = clipboard.readText();
@@ -1334,7 +1394,7 @@ setInterval(() => {
     if (!clipboardSyncEnabled || isDormant) return;
     try {
         const currentText = clipboard.readText();
-        if (currentText !== lastSystemClipboardText) {
+        if (currentText && currentText !== lastSystemClipboardText) {
             lastSystemClipboardText = currentText;
             clipboardText = currentText;
             clipboardUpdatedBy = "Host Computer";
@@ -2668,6 +2728,22 @@ app.get('/api/pc/explorer/file', requireClientAuthorized, (req, res) => {
     try {
         const stat = fs.statSync(filePath);
         if (stat.isDirectory()) {
+            if (download) {
+                const folderName = path.basename(filePath) || 'folder';
+                const zipName = folderName + '.zip';
+                res.setHeader('Content-Type', 'application/zip');
+                res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(zipName)}"; filename*=UTF-8''${encodeURIComponent(zipName)}`);
+                res.setHeader('Cache-Control', 'no-cache, no-transform');
+                const archive = archiver('zip', { zlib: { level: 5 } });
+                archive.on('error', (err) => {
+                    console.error('PC Explorer folder zip error:', err);
+                    if (!res.headersSent) res.status(500).send('Zip creation failed.');
+                });
+                archive.pipe(res);
+                archive.directory(filePath, folderName);
+                archive.finalize();
+                return;
+            }
             return res.status(400).send('Path is a directory');
         }
 
