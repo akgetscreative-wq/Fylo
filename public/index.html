@@ -6792,7 +6792,6 @@
         let downloadStartTimes = {};
         let completedTransferTimes = {};
         let downloadAbortControllers = {};
-        let activeWebRTCCancels = {};
         let lastFilesJSON = '';
         let hubSortBy = 'date';
         let hubSortOrder = 'desc';
@@ -7023,14 +7022,6 @@
                     downloadAbortControllers[fileId].abort();
                 } catch (e) { }
                 delete downloadAbortControllers[fileId];
-            }
-
-            // 3. WebRTC Cancellation
-            if (activeWebRTCCancels[fileId]) {
-                try {
-                    activeWebRTCCancels[fileId]();
-                } catch (e) { }
-                delete activeWebRTCCancels[fileId];
             }
 
             hideProgressBar(fileId);
@@ -7271,9 +7262,9 @@
 
             const meta = viewMeta[targetId];
             if (meta) {
-                if ($('#top-current-view-icon')) $('#top-current-view-icon').textContent = meta.icon;
-                if ($('#top-current-view-text')) $('#top-current-view-text').textContent = meta.title;
-                if ($('#top-current-view-tagline')) $('#top-current-view-tagline').textContent = meta.tagline;
+                if ($('#top-current-view-icon')) if ($('#top-current-view-icon')) $('#top-current-view-icon').textContent = meta.icon;
+                if ($('#top-current-view-text')) if ($('#top-current-view-text')) $('#top-current-view-text').textContent = meta.title;
+                if ($('#top-current-view-tagline')) if ($('#top-current-view-tagline')) $('#top-current-view-tagline').textContent = meta.tagline;
             }
 
             // Keep topBackBtn hidden to preserve clean pill navigation bar
@@ -11951,7 +11942,6 @@
                 await loadClipboard();
                 await loadPCQuickAccess();
                 await loadDashboardData();
-                if (typeof initPcWebShareHub === 'function') initPcWebShareHub();
                 await initSettingsFolder();
                 initSettingsClipboardSync();
                 initSettingsClientName();
