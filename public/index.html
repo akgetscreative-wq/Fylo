@@ -4375,6 +4375,75 @@
                 margin-top: 4px;
             }
         }
+    
+        /* ==========================================================================
+           FYLO STUDIO HOMEPAGE (v4.6.0 REDESIGN)
+           ========================================================================== */
+        .dash-quick-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .dash-quick-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 18px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            text-align: left;
+            color: var(--text);
+        }
+        .dash-quick-pill:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.14);
+        }
+        .dash-quick-pill-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            background: rgba(var(--accent-rgb), 0.12);
+            flex-shrink: 0;
+        }
+        .dash-quick-pill-title {
+            font-weight: 800;
+            font-size: 0.88rem;
+            line-height: 1.2;
+        }
+        .dash-quick-pill-sub {
+            font-size: 0.73rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .dash-studio-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+            gap: 18px;
+            align-items: start;
+        }
+        .dash-studio-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+        @media (max-width: 1040px) {
+            .dash-studio-grid { grid-template-columns: 1fr; }
+            .dash-quick-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .dash-quick-strip { grid-template-columns: 1fr; }
+        }
+
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -4863,21 +4932,20 @@
 
             <!-- DEDICATED FYLO HOMEPAGE DASHBOARD (#view-dashboard) -->
             <div id="view-dashboard" class="view-panel">
+                <!-- TOP COMMAND BAR -->
                 <div class="dash-greeting-bar">
-                    <div class="dash-greeting-left"
-                        style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="dash-greeting-left" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <h1 class="dash-greeting-title">Hello, <span id="dash-greeting-user">Fylo PC</span></h1>
-                                                <button id="dash-phone-disconnect-btn"
+                        <button id="dash-phone-disconnect-btn"
                             onclick="event.stopPropagation(); window.disconnectConnectedPhone();"
-                            style="display: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px; background: rgba(255, 94, 126, 0.14); border: 1px solid rgba(255, 94, 126, 0.35); font-size: 0.74rem; font-weight: 700; color: #FF5E7E; cursor: pointer;"
+                            style="display: none; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 9999px; background: rgba(255, 94, 126, 0.14); border: 1px solid rgba(255, 94, 126, 0.35); font-size: 0.75rem; font-weight: 700; color: #FF5E7E; cursor: pointer;"
                             title="Disconnect Linked Phone">
-                            <span>⛔ Disconnect</span>
+                            <span>⛔ Disconnect Phone</span>
                         </button>
                     </div>
                     <div class="dash-greeting-right">
                         <div class="dash-search-box">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                class="dash-search-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="dash-search-icon">
                                 <circle cx="11" cy="11" r="8" />
                                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
                             </svg>
@@ -4886,138 +4954,233 @@
                     </div>
                 </div>
 
-                <div class="dash-bento-grid">
-                    <!-- 1. HERO DROP ZONE -->
-                    <div class="bento-card dash-hero-drop" id="dash-drop-hero">
-                        <div class="bento-card-header" style="width: 100%; margin-bottom: 8px;">
-                            <div class="bento-card-title">
-                                <span class="card-header-icon">📱</span>
-                                <span id="dash-share-title">Share to Phone</span>
+                <!-- QUICK NAVIGATION STRIP -->
+                <div class="dash-quick-strip">
+                    <button type="button" class="dash-quick-pill" onclick="switchView('view-pc-explorer')">
+                        <div class="dash-quick-pill-icon">💻</div>
+                        <div>
+                            <div class="dash-quick-pill-title">PC Drives</div>
+                            <div class="dash-quick-pill-sub">C:, D: & Local Folders</div>
+                        </div>
+                    </button>
+                    <button type="button" class="dash-quick-pill" onclick="switchView('view-phone')">
+                        <div class="dash-quick-pill-icon">📱</div>
+                        <div>
+                            <div class="dash-quick-pill-title">Phone Files</div>
+                            <div class="dash-quick-pill-sub">Browse Android Storage</div>
+                        </div>
+                    </button>
+                    <button type="button" class="dash-quick-pill" onclick="switchView('view-hub')">
+                        <div class="dash-quick-pill-icon">⚡</div>
+                        <div>
+                            <div class="dash-quick-pill-title">Share Hub</div>
+                            <div class="dash-quick-pill-sub">Two-Way LAN Queue</div>
+                        </div>
+                    </button>
+                    <button type="button" class="dash-quick-pill" onclick="switchView('view-clipboard')">
+                        <div class="dash-quick-pill-icon">📋</div>
+                        <div>
+                            <div class="dash-quick-pill-title">Clipboard</div>
+                            <div class="dash-quick-pill-sub">Real-Time Text Sync</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- 2-COLUMN STUDIO WORKSPACE -->
+                <div class="dash-studio-grid">
+                    <!-- LEFT COLUMN: BEAM DROPZONE + SHARED QUEUE -->
+                    <div class="dash-studio-col">
+                        <!-- HERO DROP ZONE -->
+                        <div class="bento-card dash-hero-drop" id="dash-drop-hero" style="padding: 20px;">
+                            <div class="bento-card-header" style="width: 100%; margin-bottom: 10px;">
+                                <div class="bento-card-title">
+                                    <span class="card-header-icon">⚡</span>
+                                    <span id="dash-share-title">Beam Files & Folders</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <button class="bento-icon-btn bento-expand-btn" id="btn-expand-drop-hero"
+                                        data-card="dash-drop-hero" title="Expand card (⛶)"
+                                        onclick="event.stopPropagation(); toggleBentoCardExpand('dash-drop-hero')">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="expand-icon-svg" style="width:14px; height:14px;">
+                                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                                        </svg>
+                                    </button>
+                                    <button class="bento-icon-btn bento-close-btn" data-card="dash-drop-hero"
+                                        title="Minimise card (Esc)"
+                                        onclick="event.stopPropagation(); collapseExpandedBentoCard()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px; height:14px;">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            <div style="display: flex; align-items: center; gap: 6px;">
-                                <button class="bento-icon-btn bento-expand-btn" id="btn-expand-drop-hero"
-                                    data-card="dash-drop-hero" title="Expand card (⛶)"
-                                    onclick="event.stopPropagation(); toggleBentoCardExpand('dash-drop-hero')">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        class="expand-icon-svg" style="width:14px; height:14px;">
-                                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                            <div class="drop-hero-content" onclick="$('#file-input').click()" style="padding: 22px 16px;">
+                                <div class="drop-hero-icon-wrap">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="drop-hero-svg">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" />
+                                        <line x1="12" y1="3" x2="12" y2="15" />
                                     </svg>
-                                </button>
-                                <button class="bento-icon-btn bento-close-btn" data-card="dash-drop-hero"
-                                    title="Minimise card (Esc)"
-                                    onclick="event.stopPropagation(); collapseExpandedBentoCard()">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        style="width:14px; height:14px;">
-                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                                    </svg>
-                                </button>
+                                </div>
+                                <h2 class="drop-hero-title">Drop files or folders to share</h2>
+                                <p class="drop-hero-sub">Instant local Wi-Fi & Hotspot transfer with your connected phone</p>
+                                <div class="drop-hero-btn-row">
+                                    <button class="btn btn-accent"
+                                        style="padding: 10px 20px; border-radius: 14px; font-weight: 800; pointer-events: none; justify-content: center;">
+                                        <span>📂 Browse Files</span>
+                                    </button>
+                                    <button class="btn"
+                                        style="padding: 10px 18px; border-radius: 14px; font-weight: 700; background: rgba(255,255,255,0.07); color: var(--text); justify-content: center;"
+                                        onclick="event.stopPropagation(); $('#folder-input').click();">
+                                        <span>📁 Share Folder</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div class="drop-hero-content" onclick="$('#file-input').click()">
-                            <div class="drop-hero-icon-wrap">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                    class="drop-hero-svg">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                    <polyline points="17 8 12 3 7 8" />
-                                    <line x1="12" y1="3" x2="12" y2="15" />
-                                </svg>
+
+                        <!-- TWO-WAY SHARED FILES QUEUE -->
+                        <div class="bento-card dash-card-shared" id="dash-card-shared" style="display: flex; flex-direction: column; padding: 18px 20px;">
+                            <div class="bento-card-header" style="margin-bottom: 12px;">
+                                <div class="bento-card-title">
+                                    <span class="card-header-icon">📥</span>
+                                    <span id="dash-shared-header-title">Shared Queue (Phone ↔ PC)</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <button class="bento-icon-btn bento-expand-btn" id="btn-expand-shared-card"
+                                        data-card="dash-card-shared" title="Expand card (⛶)"
+                                        onclick="toggleBentoCardExpand('dash-card-shared')">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="expand-icon-svg" style="width:14px; height:14px;">
+                                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                                        </svg>
+                                    </button>
+                                    <button class="bento-icon-btn bento-close-btn" data-card="dash-card-shared"
+                                        title="Minimise card (Esc)" onclick="collapseExpandedBentoCard()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px; height:14px;">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                    <span class="dash-stat-badge" id="dash-shared-count">0 items</span>
+                                    <button class="btn btn-sm btn-accent" id="dash-save-all-btn"
+                                        style="display: none; padding: 4px 10px; font-size: 0.72rem; border-radius: 9px;"
+                                        title="Save all files to PC">Save All</button>
+                                </div>
                             </div>
-                            <h2 class="drop-hero-title">Drag & drop files here to beam</h2>
-                            <p class="drop-hero-sub">Drop files anywhere across the app or click to browse files to
-                                share with your connected phone</p>
-                            <div class="drop-hero-btn-row">
-                                <button class="btn btn-accent"
-                                    style="padding: 10px 20px; border-radius: 14px; font-weight: 800; pointer-events: none; justify-content: center;">
-                                    <span>📂 Browse Files to Share</span>
-                                </button>
-                                <button class="btn"
-                                    style="padding: 9px 16px; border-radius: 14px; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text); justify-content: center;"
-                                    onclick="event.stopPropagation(); $('#folder-input').click();">
-                                    <span>📁 Share Entire Folder</span>
-                                </button>
+                            <div id="dash-shared-list" class="dash-shared-list" style="min-height: 150px; max-height: 360px; overflow-y: auto;">
+                                <div class="dash-empty-inline">No files shared yet. Drop files above or send from your phone.</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. PHONE STORAGE & QUICK ACCESS -->
-                    <div class="dash-col-center">
-                        <div class="bento-card dash-card-phone-storage" id="dash-card-phone-storage">
-                            <div class="bento-card-header">
+                    <!-- RIGHT COLUMN: LINK PHONE QR + PHONE STORAGE + RECENT MEDIA -->
+                    <div class="dash-studio-col">
+                        <!-- LINK PHONE QR CARD -->
+                        <div class="bento-card dash-card-qr-tile" id="dash-card-qr-tile"
+                            style="padding: 18px 20px; display: flex; flex-direction: column; border: 1.5px solid var(--border); background: var(--card-bg); box-shadow: var(--glass-shadow); border-radius: 24px;">
+                            <div class="bento-card-header" style="width: 100%; margin-bottom: 10px;">
+                                <div class="bento-card-title">
+                                    <span class="card-header-icon">📲</span>
+                                    <span>Link Phone (LAN / Hotspot)</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span id="dash-connected-badge" class="dash-stat-badge live" style="font-size: 0.72rem; padding: 2px 8px;">0 Active</span>
+                                    <span id="dash-qr-stat-badge" class="dash-stat-badge live" style="font-size: 0.7rem; padding: 2px 7px; display: none;">Ready</span>
+                                </div>
+                            </div>
+
+                            <div id="dash-devices-list" style="margin-bottom: 10px; font-size: 0.8rem; color: var(--text-light);">
+                                <span style="opacity: 0.8;">Scan QR code with Fylo Android app on same Wi-Fi or Hotspot</span>
+                            </div>
+
+                            <div id="dash-qr-lan-box" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                                <div class="dash-qr-square-box"
+                                    style="width: 148px; height: 148px; background: #ffffff; padding: 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.22); margin: 4px 0 8px 0; cursor: pointer; border: 2px solid var(--accent);"
+                                    onclick="showQRModal()" title="Click to view enlarged QR code">
+                                    <div id="dash-qrcode" style="width: 130px; height: 130px; display: flex; align-items: center; justify-content: center;"></div>
+                                </div>
+                                <div id="dash-qr-url"
+                                    style="font-size: 0.76rem; font-weight: 800; color: var(--text); word-break: break-all; line-height: 1.3; text-align: center; margin-bottom: 4px;">
+                                    Ready
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); width: 100%;">
+                                <button class="btn btn-sm" id="dash-open-hotspot-btn"
+                                    style="flex: 1; padding: 8px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; justify-content: center; background: rgba(255, 94, 126, 0.12); border: 1px solid rgba(255, 94, 126, 0.35); color: #FF5E7E;"
+                                    onclick="triggerWindowsHotspotSettings()" title="Open Windows Mobile Hotspot settings">
+                                    <span>🔥 Mobile Hotspot</span>
+                                </button>
+                                <button class="btn btn-sm"
+                                    style="padding: 8px 14px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; justify-content: center; background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.35); color: var(--accent);"
+                                    onclick="showQRModal()" title="Enlarge QR Code">
+                                    <span>⛶ Enlarge QR</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PHONE STORAGE CARD -->
+                        <div class="bento-card dash-card-phone-storage" id="dash-card-phone-storage" style="padding: 18px 20px;">
+                            <div class="bento-card-header" style="margin-bottom: 12px;">
                                 <div class="bento-card-title">
                                     <span class="card-header-icon">📱</span>
                                     <span>Phone Storage</span>
                                     <span id="dash-phone-model-label" class="dash-stat-badge"
-                                        style="margin-left: 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-light); background: rgba(255,255,255,0.06); border: 1px solid var(--border); padding: 2px 8px; border-radius: 9999px;">No
-                                        Phone Linked</span>
+                                        style="margin-left: 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-light); background: rgba(255,255,255,0.06); border: 1px solid var(--border); padding: 2px 8px; border-radius: 9999px;">No Phone Linked</span>
                                 </div>
-                                <button class="bento-icon-btn" onclick="switchView('view-phone')"
-                                    title="Browse Phone Explorer">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                                        style="width:14px; height:14px;">
+                                <button class="bento-icon-btn" onclick="switchView('view-phone')" title="Browse Phone Explorer">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px;">
                                         <polyline points="9 18 15 12 9 6" />
                                     </svg>
                                 </button>
                             </div>
 
-                            <div class="bento-tiles-grid" id="dash-phone-tiles"
-                                style="grid-template-columns: 1fr 1fr; display: none;">
-                                <div class="bento-tile tile-sky" id="dash-tile-phone-internal"
-                                    title="Browse Phone Internal Storage">
+                            <div class="bento-tiles-grid" id="dash-phone-tiles" style="grid-template-columns: 1fr 1fr; display: none;">
+                                <div class="bento-tile tile-sky" id="dash-tile-phone-internal" title="Browse Phone Internal Storage">
                                     <div class="tile-header">
                                         <span class="tile-title" id="dash-phone-internal-title">Internal Storage</span>
                                         <span class="tile-icon-badge">📱</span>
                                     </div>
                                     <div class="tile-graphic-wave">
-                                        <div class="tile-wave-fill" id="dash-phone-internal-fill" style="width: 45%;">
-                                        </div>
+                                        <div class="tile-wave-fill" id="dash-phone-internal-fill" style="width: 45%;"></div>
                                     </div>
                                     <div>
                                         <div class="tile-stat-number" id="dash-phone-internal-free">Checking...</div>
-                                        <div class="tile-subtext" id="dash-phone-internal-sub">Click to browse phone
-                                            files</div>
+                                        <div class="tile-subtext" id="dash-phone-internal-sub">Click to browse phone files</div>
                                     </div>
                                 </div>
 
-                                <div class="bento-tile tile-peach" id="dash-tile-phone-media"
-                                    title="Browse Camera & Media">
+                                <div class="bento-tile tile-peach" id="dash-tile-phone-media" title="Browse Camera & Media">
                                     <div class="tile-header">
                                         <span class="tile-title" id="dash-phone-media-title">Camera & Media</span>
                                         <span class="tile-icon-badge">📸</span>
                                     </div>
                                     <div class="tile-graphic-wave">
-                                        <div class="tile-wave-fill" id="dash-phone-media-fill"
-                                            style="width: 65%; background: linear-gradient(90deg, #FF5E7E, #FFD23F);">
-                                        </div>
+                                        <div class="tile-wave-fill" id="dash-phone-media-fill" style="width: 65%; background: linear-gradient(90deg, #FF5E7E, #FFD23F);"></div>
                                     </div>
                                     <div>
                                         <div class="tile-stat-number" id="dash-phone-media-stat">DCIM & Pictures</div>
-                                        <div class="tile-subtext" id="dash-phone-media-sub">Click to view gallery files
-                                        </div>
+                                        <div class="tile-subtext" id="dash-phone-media-sub">Click to view gallery files</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div id="dash-phone-empty-state"
-                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 16px; min-height: 130px; background: rgba(255, 255, 255, 0.02); border: 1.5px dashed var(--border); border-radius: 18px;">
-                                <div style="font-size: 2rem; margin-bottom: 6px; opacity: 0.85;">📱</div>
-                                <div
-                                    style="font-weight: 800; font-size: 0.95rem; color: var(--text); margin-bottom: 4px;">
-                                    No Phone Connected</div>
-                                <div
-                                    style="font-size: 0.78rem; color: var(--text-light); max-width: 320px; line-height: 1.4; margin-bottom: 12px;">
-                                    Link your Android phone running the Fylo app to browse phone storage and gallery
-                                    files directly on your PC.
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 14px; background: rgba(255, 255, 255, 0.02); border: 1.5px dashed var(--border); border-radius: 16px;">
+                                <div style="font-weight: 800; font-size: 0.9rem; color: var(--text); margin-bottom: 4px;">No Phone Connected</div>
+                                <div style="font-size: 0.76rem; color: var(--text-light); line-height: 1.4; margin-bottom: 10px;">
+                                    Scan the QR code above with the Fylo Android app to browse phone storage directly.
                                 </div>
                                 <button class="btn btn-primary" onclick="showQRModal()"
-                                    style="padding: 7px 16px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                                    <span>📱 Connect Phone</span>
+                                    style="padding: 7px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;">
+                                    <span>📱 Show Pairing QR</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="bento-card dash-card-phone-recents" id="dash-card-phone-recents">
-                            <div class="bento-card-header">
+                        <!-- PHONE RECENT MEDIA CARD -->
+                        <div class="bento-card dash-card-phone-recents" id="dash-card-phone-recents" style="padding: 18px 20px;">
+                            <div class="bento-card-header" style="margin-bottom: 10px;">
                                 <div class="bento-card-title">
                                     <span class="card-header-icon">📸</span>
                                     <span>Phone Recent Media</span>
@@ -5030,133 +5193,11 @@
                                         title="Refresh recent media">↻</button>
                                 </div>
                             </div>
-                            <div id="dash-phone-recents-container" class="dash-recents-grid" style="display: none;">
-                            </div>
+                            <div id="dash-phone-recents-container" class="dash-recents-grid" style="display: none;"></div>
                             <div id="dash-phone-recents-empty"
-                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 14px; text-align: center; color: var(--text-light); font-size: 0.8rem; background: rgba(255, 255, 255, 0.02); border-radius: 14px; border: 1.5px dashed var(--border);">
-                                <div style="font-size: 1.6rem; margin-bottom: 6px; opacity: 0.7;">📸</div>
-                                <div style="font-weight: 700; color: var(--text); margin-bottom: 3px;">Recent Photos &
-                                    Videos</div>
-                                <div style="font-size: 0.75rem; opacity: 0.75; max-width: 280px; line-height: 1.4;">
-                                    Connect your phone to preview and access recently captured photos & clips here
-                                    instantly.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. REAL SHARED FILES QUEUE -->
-                    <div class="bento-card dash-card-shared" id="dash-card-shared"
-                        style="display: flex; flex-direction: column;">
-                        <div class="bento-card-header">
-                            <div class="bento-card-title">
-                                <span class="card-header-icon">📥</span>
-                                <span id="dash-shared-header-title">Files from Phone</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 6px;">
-                                <button class="bento-icon-btn bento-expand-btn" id="btn-expand-shared-card"
-                                    data-card="dash-card-shared" title="Expand card (⛶)"
-                                    onclick="toggleBentoCardExpand('dash-card-shared')">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        class="expand-icon-svg" style="width:14px; height:14px;">
-                                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                                    </svg>
-                                </button>
-                                <button class="bento-icon-btn bento-close-btn" data-card="dash-card-shared"
-                                    title="Minimise card (Esc)" onclick="collapseExpandedBentoCard()">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        style="width:14px; height:14px;">
-                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                                    </svg>
-                                </button>
-                                <button class="bento-icon-btn" onclick="switchView('view-hub')" title="Open Share Hub">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                                        style="width:14px; height:14px;">
-                                        <line x1="7" y1="17" x2="17" y2="7" />
-                                        <polyline points="7 7 17 7 17 17" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="dash-shared-list" id="dash-shared-list"
-                            style="overflow-y: auto; max-height: 340px; min-height: 140px;">
-                            <div
-                                style="text-align: center; padding: 40px 16px; color: var(--text-light); font-size: 0.85rem;">
-                                <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.6;">📦</div>
-                                <strong>No files shared yet</strong>
-                                <p style="font-size: 0.78rem; opacity: 0.7; margin-top: 4px;">Drop files anywhere to
-                                    start sharing across your LAN</p>
-                            </div>
-                        </div>
-                        <div
-                            style="padding-top: 12px; border-top: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
-                            <span id="dash-shared-count"
-                                style="font-size: 0.8rem; font-weight: 700; color: var(--text-light);">0 files
-                                active</span>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <button class="btn btn-accent" id="dash-save-all-btn"
-                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; display: none;">
-                                    ⬇️ Save All
-                                </button>
-                                <button class="btn"
-                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text);"
-                                    onclick="switchView('view-hub')">
-                                    Share Hub →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. UNIFIED PHONE LINK & CONNECT CARD -->
-                    <div class="dash-col-right" style="display: flex; flex-direction: column;">
-                        <div class="bento-card dash-card-qr-tile" id="dash-card-qr-tile"
-                            style="padding: 18px 20px; display: flex; flex-direction: column; border: 1.5px solid var(--border); background: var(--card-bg); box-shadow: var(--glass-shadow); border-radius: 26px;">
-                            <div class="bento-card-header" style="width: 100%; margin-bottom: 12px;">
-                                <div class="bento-card-title">
-                                    <span class="card-header-icon">📱</span>
-                                    <span>Link Phone</span>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <span id="dash-connected-badge" class="dash-stat-badge live"
-                                        style="font-size: 0.72rem; padding: 2px 8px;">0 Active</span>
-                                    <span id="dash-qr-stat-badge" class="dash-stat-badge live"
-                                        style="font-size: 0.7rem; padding: 2px 7px; display: none;">Ready</span>
-                                </div>
-                            </div>
-
-                            <div id="dash-devices-list"
-                                style="margin-bottom: 10px; font-size: 0.82rem; color: var(--text-light);">
-                                <span style="opacity: 0.75; font-size: 0.76rem;">Scan QR code with Fylo app on same Wi-Fi or Hotspot</span>
-                            </div>
-
-                            <div id="dash-qr-lan-box"
-                                style="display: flex; flex-direction: column; align-items: center; width: 100%;">
-                                <div class="dash-qr-square-box"
-                                    style="width: 136px; height: 136px; background: #ffffff; padding: 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.22); margin: 2px 0 6px 0; cursor: pointer; border: 2px solid var(--accent);"
-                                    onclick="showQRModal()" title="Click to view enlarged QR code">
-                                    <div id="dash-qrcode"
-                                        style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;">
-                                    </div>
-                                </div>
-                                <div id="dash-qr-url"
-                                    style="font-size: 0.74rem; font-weight: 800; color: var(--text); word-break: break-all; line-height: 1.2; max-width: 220px; text-align: center; margin-bottom: 4px;">
-                                    Ready
-                                </div>
-                                                            </div>
-
-                                                        <div
-                                style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); width: 100%;">
-                                                                <button class="btn btn-sm" id="dash-open-hotspot-btn"
-                                    style="flex: 1; padding: 6px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; justify-content: center; background: rgba(255, 94, 126, 0.12); border: 1px solid rgba(255, 94, 126, 0.35); color: #FF5E7E;"
-                                    onclick="triggerWindowsHotspotSettings()"
-                                    title="Open Windows Mobile Hotspot settings">
-                                    <span>🔥 Hotspot</span>
-                                </button>
-                                <button class="btn btn-sm"
-                                    style="padding: 6px 8px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; justify-content: center; background: rgba(var(--accent-rgb), 0.1); border: 1px solid rgba(var(--accent-rgb), 0.3); color: var(--accent);"
-                                    onclick="showQRModal()" title="Enlarge QR Code">
-                                    <span>⛶</span>
-                                </button>
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 14px; text-align: center; color: var(--text-light); font-size: 0.78rem; background: rgba(255, 255, 255, 0.02); border-radius: 14px; border: 1.5px dashed var(--border);">
+                                <div style="font-weight: 700; color: var(--text); margin-bottom: 2px;">Recent Photos & Videos</div>
+                                <div style="font-size: 0.74rem; opacity: 0.75;">Connect your phone to preview latest camera shots here.</div>
                             </div>
                         </div>
                     </div>
