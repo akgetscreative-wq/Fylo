@@ -357,6 +357,9 @@
         }
 
         sidebar {
+            position: relative;
+            z-index: 30;
+            pointer-events: auto;
             width: 242px;
             background: var(--sidebar-bg);
             backdrop-filter: blur(32px);
@@ -7348,6 +7351,55 @@
                 window.history.replaceState({ view: initial }, '', '#' + initial);
             } catch (e) { }
         })();
+
+
+        // ==========================================
+        // SIDEBAR & NAVIGATION EVENT WIRING
+        // ==========================================
+        function initSidebarState() {
+            const appEl = document.getElementById('app');
+            if (!appEl) return;
+            const collapsed = localStorage.getItem('fylo-sidebar-collapsed') === 'true';
+            appEl.classList.toggle('sidebar-collapsed', collapsed);
+        }
+
+        async function loadDashboardData() {
+            try {
+                if (typeof renderDashboardPhoneCard === 'function') renderDashboardPhoneCard();
+                if (typeof renderDashboardSharedList === 'function') renderDashboardSharedList();
+                if (typeof fetchAndRenderPhoneRecents === 'function') fetchAndRenderPhoneRecents(false);
+            } catch (e) {
+                console.warn('loadDashboardData notice:', e.message);
+            }
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                if (target) switchView(target);
+            });
+        });
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-target');
+                if (target) switchView(target);
+            });
+        });
+
+        document.getElementById('sidebar-hide-btn')?.addEventListener('click', () => {
+            const appEl = document.getElementById('app');
+            if (!appEl) return;
+            appEl.classList.add('sidebar-collapsed');
+            localStorage.setItem('fylo-sidebar-collapsed', 'true');
+        });
+
+        document.getElementById('desktop-sidebar-toggle-btn')?.addEventListener('click', () => {
+            const appEl = document.getElementById('app');
+            if (!appEl) return;
+            appEl.classList.remove('sidebar-collapsed');
+            localStorage.setItem('fylo-sidebar-collapsed', 'false');
+        });
 
         function enterDashboard() {
             $('#startup-landing')?.classList.add('hidden-landing');
