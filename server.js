@@ -665,32 +665,10 @@ app.get('/', (req, res) => {
     }
 });
 
-app.get('/web-sharehub.html', (req, res) => {
-    try {
-        const basePath = (electronApp && typeof electronApp.getAppPath === 'function') ? electronApp.getAppPath() : __dirname;
-        const htmlPath = path.join(basePath, 'public', 'web-sharehub.html');
-        if (fs.existsSync(htmlPath)) {
-            return res.sendFile(htmlPath);
-        }
-        res.status(404).send('Web ShareHub asset not found');
-    } catch (err) {
-        res.status(500).send('Internal Server Error loading Web ShareHub');
-    }
-});
 
 // Serve other public assets safely
 // Web PIN sync endpoints
-app.post('/api/web-pin', (req, res) => {
-    const pin = (req.body && req.body.pin) ? String(req.body.pin).trim() : '';
-    if (pin && /^\d{6}$/.test(pin)) {
-        currentWebPin = pin;
-    }
-    res.json({ success: true, pin: currentWebPin });
-});
 
-app.get('/api/web-pin', (req, res) => {
-    res.json({ pin: currentWebPin });
-});
 
 // Device Security Authorization Endpoints
 app.get('/api/security/pending', (req, res) => {
@@ -732,44 +710,6 @@ app.post('/api/security/authorize', (req, res) => {
     }
 });
 
-// Local WebRTC Signaling Room Fallback (100% offline LAN P2P)
-let localSignalingRooms = {};
-
-app.post('/api/webrtc/room/:pin/signal', (req, res) => {
-    const pin = req.params.pin;
-    const { peerId, signal } = req.body;
-    if (!localSignalingRooms[pin]) {
-        localSignalingRooms[pin] = { signals: [], updatedAt: Date.now() };
-    }
-    localSignalingRooms[pin].signals.push({
-        from: peerId,
-        signal: signal,
-        timestamp: Date.now()
-    });
-    localSignalingRooms[pin].updatedAt = Date.now();
-    // Prune old signals (> 60s)
-    if (localSignalingRooms[pin].signals.length > 50) {
-        localSignalingRooms[pin].signals = localSignalingRooms[pin].signals.slice(-30);
-    }
-    res.json({ success: true });
-});
-
-app.get('/api/webrtc/room/:pin/signals', (req, res) => {
-    const pin = req.params.pin;
-    const peerId = req.query.peer;
-    const since = parseInt(req.query.since || '0', 10);
-    const room = localSignalingRooms[pin];
-    if (!room) {
-        return res.json({ signals: [] });
-    }
-    const filtered = room.signals.filter(s => s.from !== peerId && s.timestamp > since);
-    res.json({ signals: filtered, now: Date.now() });
-});
-
-app.delete('/api/webrtc/room/:pin', (req, res) => {
-    delete localSignalingRooms[req.params.pin];
-    res.json({ success: true });
-});
 
 const publicDir = (electronApp && typeof electronApp.getAppPath === 'function') 
     ? path.join(electronApp.getAppPath(), 'public') 

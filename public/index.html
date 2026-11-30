@@ -4376,7 +4376,6 @@
             }
         }
     </style>
-    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 
@@ -4598,7 +4597,7 @@
                 <path d="M12 5v14M5 12h14" />
             </svg>
             <p>Drop files or folders to Beam ⚡</p>
-            <span>Release anywhere to broadcast across LAN & Web P2P</span>
+            <span>Release anywhere to share across LAN & Hotspot</span>
         </div>
     </div>
 
@@ -4784,7 +4783,7 @@
                     </svg>
                     <span>LAN Devices</span>
                 </li>
-                <li class="nav-item" data-target="view-settings" id="nav-settings-item">
+                                <li class="nav-item" data-target="view-settings" id="nav-settings-item">
                     <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="3" />
                         <path
@@ -4868,16 +4867,7 @@
                     <div class="dash-greeting-left"
                         style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <h1 class="dash-greeting-title">Hello, <span id="dash-greeting-user">Fylo PC</span></h1>
-                        <div id="dash-web-connect-indicator"
-                            style="display: none; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.35); font-size: 0.76rem; font-weight: 700; color: var(--accent);">
-                            <span style="font-size: 0.85rem;">🌐</span>
-                            <span>Connected via Web (P2P)</span>
-                            <button id="dash-web-disconnect-btn"
-                                onclick="event.stopPropagation(); window.disconnectWebSession();"
-                                style="background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer; padding: 0 2px; margin-left: 4px; display: inline-flex; align-items: center;"
-                                title="Disconnect Web Session">✕</button>
-                        </div>
-                        <button id="dash-phone-disconnect-btn"
+                                                <button id="dash-phone-disconnect-btn"
                             onclick="event.stopPropagation(); window.disconnectConnectedPhone();"
                             style="display: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px; background: rgba(255, 94, 126, 0.14); border: 1px solid rgba(255, 94, 126, 0.35); font-size: 0.74rem; font-weight: 700; color: #FF5E7E; cursor: pointer;"
                             title="Disconnect Linked Phone">
@@ -5034,7 +5024,129 @@
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span class="bento-card-caption" id="dash-phone-recents-caption">Offline</span>
-                                    <button class="btn btn-sm" id="dash-open-hotspot-btn"
+                                    <button class="btn btn-sm" id="dash-recents-refresh-btn"
+                                        onclick="fetchAndRenderPhoneRecents(true)"
+                                        style="padding: 3px 8px; font-size: 0.72rem; border-radius: 8px; display: none;"
+                                        title="Refresh recent media">↻</button>
+                                </div>
+                            </div>
+                            <div id="dash-phone-recents-container" class="dash-recents-grid" style="display: none;">
+                            </div>
+                            <div id="dash-phone-recents-empty"
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 14px; text-align: center; color: var(--text-light); font-size: 0.8rem; background: rgba(255, 255, 255, 0.02); border-radius: 14px; border: 1.5px dashed var(--border);">
+                                <div style="font-size: 1.6rem; margin-bottom: 6px; opacity: 0.7;">📸</div>
+                                <div style="font-weight: 700; color: var(--text); margin-bottom: 3px;">Recent Photos &
+                                    Videos</div>
+                                <div style="font-size: 0.75rem; opacity: 0.75; max-width: 280px; line-height: 1.4;">
+                                    Connect your phone to preview and access recently captured photos & clips here
+                                    instantly.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. REAL SHARED FILES QUEUE -->
+                    <div class="bento-card dash-card-shared" id="dash-card-shared"
+                        style="display: flex; flex-direction: column;">
+                        <div class="bento-card-header">
+                            <div class="bento-card-title">
+                                <span class="card-header-icon">📥</span>
+                                <span id="dash-shared-header-title">Files from Phone</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <button class="bento-icon-btn bento-expand-btn" id="btn-expand-shared-card"
+                                    data-card="dash-card-shared" title="Expand card (⛶)"
+                                    onclick="toggleBentoCardExpand('dash-card-shared')">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                        class="expand-icon-svg" style="width:14px; height:14px;">
+                                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                                    </svg>
+                                </button>
+                                <button class="bento-icon-btn bento-close-btn" data-card="dash-card-shared"
+                                    title="Minimise card (Esc)" onclick="collapseExpandedBentoCard()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                        style="width:14px; height:14px;">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                                <button class="bento-icon-btn" onclick="switchView('view-hub')" title="Open Share Hub">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                        style="width:14px; height:14px;">
+                                        <line x1="7" y1="17" x2="17" y2="7" />
+                                        <polyline points="7 7 17 7 17 17" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="dash-shared-list" id="dash-shared-list"
+                            style="overflow-y: auto; max-height: 340px; min-height: 140px;">
+                            <div
+                                style="text-align: center; padding: 40px 16px; color: var(--text-light); font-size: 0.85rem;">
+                                <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.6;">📦</div>
+                                <strong>No files shared yet</strong>
+                                <p style="font-size: 0.78rem; opacity: 0.7; margin-top: 4px;">Drop files anywhere to
+                                    start sharing across your LAN</p>
+                            </div>
+                        </div>
+                        <div
+                            style="padding-top: 12px; border-top: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+                            <span id="dash-shared-count"
+                                style="font-size: 0.8rem; font-weight: 700; color: var(--text-light);">0 files
+                                active</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button class="btn btn-accent" id="dash-save-all-btn"
+                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; display: none;">
+                                    ⬇️ Save All
+                                </button>
+                                <button class="btn"
+                                    style="padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text);"
+                                    onclick="switchView('view-hub')">
+                                    Share Hub →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. UNIFIED PHONE LINK & CONNECT CARD -->
+                    <div class="dash-col-right" style="display: flex; flex-direction: column;">
+                        <div class="bento-card dash-card-qr-tile" id="dash-card-qr-tile"
+                            style="padding: 18px 20px; display: flex; flex-direction: column; border: 1.5px solid var(--border); background: var(--card-bg); box-shadow: var(--glass-shadow); border-radius: 26px;">
+                            <div class="bento-card-header" style="width: 100%; margin-bottom: 12px;">
+                                <div class="bento-card-title">
+                                    <span class="card-header-icon">📱</span>
+                                    <span>Link Phone</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span id="dash-connected-badge" class="dash-stat-badge live"
+                                        style="font-size: 0.72rem; padding: 2px 8px;">0 Active</span>
+                                    <span id="dash-qr-stat-badge" class="dash-stat-badge live"
+                                        style="font-size: 0.7rem; padding: 2px 7px; display: none;">Ready</span>
+                                </div>
+                            </div>
+
+                            <div id="dash-devices-list"
+                                style="margin-bottom: 10px; font-size: 0.82rem; color: var(--text-light);">
+                                <span style="opacity: 0.75; font-size: 0.76rem;">Scan QR code with Fylo app on same Wi-Fi or Hotspot</span>
+                            </div>
+
+                            <div id="dash-qr-lan-box"
+                                style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                                <div class="dash-qr-square-box"
+                                    style="width: 136px; height: 136px; background: #ffffff; padding: 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.22); margin: 2px 0 6px 0; cursor: pointer; border: 2px solid var(--accent);"
+                                    onclick="showQRModal()" title="Click to view enlarged QR code">
+                                    <div id="dash-qrcode"
+                                        style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;">
+                                    </div>
+                                </div>
+                                <div id="dash-qr-url"
+                                    style="font-size: 0.74rem; font-weight: 800; color: var(--text); word-break: break-all; line-height: 1.2; max-width: 220px; text-align: center; margin-bottom: 4px;">
+                                    Ready
+                                </div>
+                                                            </div>
+
+                                                        <div
+                                style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); width: 100%;">
+                                                                <button class="btn btn-sm" id="dash-open-hotspot-btn"
                                     style="flex: 1; padding: 6px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; justify-content: center; background: rgba(255, 94, 126, 0.12); border: 1px solid rgba(255, 94, 126, 0.35); color: #FF5E7E;"
                                     onclick="triggerWindowsHotspotSettings()"
                                     title="Open Windows Mobile Hotspot settings">
@@ -6001,10 +6113,6 @@
                                 style="padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; background: var(--danger); color: var(--danger-text); border: none;">
                                 🗑️ Clear
                             </button>
-                            <button class="btn" id="clipboard-paste-dedicated"
-                                style="padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; background: rgba(var(--accent-rgb), 0.12); color: var(--accent); border: 1.5px solid var(--border-bright);">
-                                📥 Paste from PC
-                            </button>
                             <button class="btn btn-accent" id="clipboard-copy-dedicated"
                                 style="padding: 8px 18px; border-radius: 12px; font-size: 0.85rem;">
                                 📋 Copy to PC Clipboard
@@ -6078,7 +6186,7 @@
                 </div>
             </div>
 
-            </main>
+                    </main>
     </div>
 
     <!-- Floating Multi-Select Action Bar -->
@@ -7153,18 +7261,6 @@
 
             if (targetId === 'view-clipboard') {
                 loadClipboard();
-                if (clipboardViewPollTimer) clearInterval(clipboardViewPollTimer);
-                clipboardViewPollTimer = setInterval(() => {
-                    if (currentViewId === 'view-clipboard') {
-                        loadClipboard();
-                    } else {
-                        clearInterval(clipboardViewPollTimer);
-                        clipboardViewPollTimer = null;
-                    }
-                }, 1500);
-            } else if (clipboardViewPollTimer) {
-                clearInterval(clipboardViewPollTimer);
-                clipboardViewPollTimer = null;
             }
         }
 
@@ -7320,10 +7416,10 @@
                 if (internalSub) internalSub.textContent = connectedDev.isWebClient ? 'Drag & drop files to share to phone via Web' : 'Click to browse phone files';
 
                 if (tileInternal) {
-                    tileInternal.onclick = connectedDev.isWebClient ? () => switchView('view-web-sharehub') : () => openPhoneFolder('/storage/emulated/0');
+                    tileInternal.onclick = () => openPhoneFolder('/storage/emulated/0');
                 }
                 if (tileMedia) {
-                    tileMedia.onclick = connectedDev.isWebClient ? () => switchView('view-web-sharehub') : () => openPhoneFolder('/storage/emulated/0/DCIM');
+                    tileMedia.onclick = () => openPhoneFolder('/storage/emulated/0/DCIM');
                 }
 
                 // Shortcuts
@@ -7334,12 +7430,7 @@
                 // Wire shortcut chips
                 document.querySelectorAll('#dash-phone-quick-chips .quick-chip-btn').forEach(btn => {
                     btn.onclick = () => {
-                        if (connectedDev.isWebClient) {
-                            switchView('view-web-sharehub');
-                        } else {
-                            const folder = btn.getAttribute('data-phone-folder');
-                            openPhoneFolder(folder || '/storage/emulated/0');
-                        }
+                        const folder = btn.getAttribute('data-phone-folder'); openPhoneFolder(folder || '/storage/emulated/0');
                     };
                 });
 
@@ -7402,14 +7493,11 @@
         };
 
         // ==========================================
-        // Web Share removed (pure fast LAN & Hotspot P2P)
+        // Web Share removed (pure fast LAN & Hotspot)
 
         async function loadNetworkInfo() {
             try {
-                const qrEndpoint = (typeof pcWebPin !== 'undefined' && pcWebPin)
-                    ? `/api/qrcode?webpin=${encodeURIComponent(pcWebPin)}`
-                    : '/api/qrcode';
-                const qrRes = await apiFetch(qrEndpoint);
+                const qrRes = await apiFetch('/api/qrcode');
                 const svg = await qrRes.text();
                 window._lastQrSvg = svg;
 
@@ -7417,9 +7505,7 @@
 
                 const dashQr = $('#dash-qrcode');
                 if (dashQr) dashQr.innerHTML = svg;
-                if ($('#dash-lan-web-pin') && typeof pcWebPin !== 'undefined' && pcWebPin) {
-                    $('#dash-lan-web-pin').textContent = pcWebPin;
-                }
+                
 
                 const phoneGridQr = $('#phone-grid-qrcode');
                 if (phoneGridQr) phoneGridQr.innerHTML = svg;
@@ -7843,15 +7929,6 @@
 
         async function queueFiles(fileList) {
             if (!fileList || !fileList.length) return;
-
-            // If connected to phone via Web (WebRTC), stream files directly to the connected phone
-            if (window._isWebShareConnected && typeof window.pcWebHandleFileInput === 'function') {
-                try {
-                    window.pcWebHandleFileInput(fileList);
-                } catch (e) {
-                    console.warn('Web send error:', e);
-                }
-            }
 
             let currentFiles = [];
             try {
@@ -8380,7 +8457,7 @@
         async function checkStreamRequests() {
             try {
                 const res = await apiFetch('/api/poll-streams');
-                const { requestedIds, webrtcPending } = await res.json();
+                const { requestedIds } = await res.json();
 
                 if (Array.isArray(requestedIds)) {
                     for (const id of requestedIds) {
@@ -8626,220 +8703,62 @@
             }
         });
 
-        // ==========================================
-        // UNIFIED LIVE SHARED CLIPBOARD ENGINE
-        // ==========================================
-        let clipboardViewPollTimer = null;
-
         const clipboardEl = $('#clipboard-text');
-        const dedicatedClipboardEl = $('#clipboard-text-dedicated');
-
-        function updateClipboardStats(text) {
-            const stats = $('#clipboard-stats');
-            if (!stats) return;
-            const len = (text || '').length;
-            const words = (text || '').trim() ? (text || '').trim().split(/\s+/).length : 0;
-            stats.textContent = `${len} characters • ${words} words`;
-        }
-
-        async function saveClipboardText() {
-            try {
-                const hubEl = $('#clipboard-text');
-                const dedEl = $('#clipboard-text-dedicated');
-                const text = (dedEl ? dedEl.value : (hubEl ? hubEl.value : '')) || '';
-
-                // Keep both elements strictly in sync
-                if (hubEl && hubEl.value !== text) hubEl.value = text;
-                if (dedEl && dedEl.value !== text) dedEl.value = text;
-                updateClipboardStats(text);
-
-                await apiFetch('/api/clipboard', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        text,
-                        updatedBy: isElectron ? 'Windows PC' : 'Web Companion'
-                    })
-                });
-
-                // If running in Electron, write directly to the Windows OS clipboard
-                if (isElectron) {
-                    try {
-                        const { clipboard } = require('electron');
-                        if (clipboard && clipboard.readText() !== text) {
-                            clipboard.writeText(text);
-                        }
-                    } catch (e) { }
-                }
-
-                const stats = $('#clipboard-stats');
-                if (stats) {
-                    const len = text.length;
-                    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-                    stats.innerHTML = `${len} characters • ${words} words <span style="color:var(--accent-lime); margin-left:8px; font-weight:700;">● Synced</span>`;
-                }
-            } catch (err) {
-                console.warn('saveClipboardText error:', err);
-            } finally {
-                clipboardDirty = false;
-            }
-        }
 
         async function loadClipboard() {
             try {
                 const res = await apiFetch('/api/clipboard');
-                if (!res.ok) return;
                 const data = await res.json();
-                const hubEl = $('#clipboard-text');
-                const dedEl = $('#clipboard-text-dedicated');
-                const serverText = data.text !== undefined ? data.text : '';
-
-                // Only update DOM if the user is not actively typing
-                if (!clipboardDirty) {
-                    if (hubEl && hubEl.value !== serverText) {
-                        hubEl.value = serverText;
+                const dedicatedClipboardEl = $('#clipboard-text-dedicated');
+                if (!clipboardDirty && data.text !== clipboardEl.value) {
+                    clipboardEl.value = data.text;
+                    if (dedicatedClipboardEl) {
+                        dedicatedClipboardEl.value = data.text;
+                        updateClipboardStats(data.text);
                     }
-                    if (dedEl && dedEl.value !== serverText) {
-                        dedEl.value = serverText;
-                        updateClipboardStats(serverText);
-                    }
-
-                    // Automatic Host OS Clipboard Sync (default enabled)
-                    const syncEnabled = localStorage.getItem('fylo-clipboard-sync-enabled') !== 'false';
-                    if (syncEnabled && serverText) {
+                    const syncEnabled = localStorage.getItem('fylo-clipboard-sync-enabled') === 'true';
+                    if (syncEnabled) {
                         if (isElectron) {
                             try {
                                 const { clipboard } = require('electron');
-                                if (clipboard && clipboard.readText() !== serverText) {
-                                    clipboard.writeText(serverText);
+                                if (data.text !== clipboard.readText()) {
+                                    clipboard.writeText(data.text);
                                 }
                             } catch (e) { }
-                        } else if (document.hasFocus() && navigator.clipboard && navigator.clipboard.writeText) {
-                            try {
-                                await navigator.clipboard.writeText(serverText);
-                            } catch (e) { }
+                        } else {
+                            if (document.hasFocus() && navigator.clipboard && navigator.clipboard.writeText) {
+                                try {
+                                    await navigator.clipboard.writeText(data.text);
+                                } catch (e) { }
+                            }
                         }
                     }
+                } else if (dedicatedClipboardEl && !clipboardDirty && data.text !== dedicatedClipboardEl.value) {
+                    dedicatedClipboardEl.value = data.text;
+                    updateClipboardStats(data.text);
                 }
-
-                const meta = $('#clipboard-meta');
-                if (meta) {
-                    meta.textContent = data.updatedBy ? `Last synced from ${data.updatedBy}` : 'Text sharing sync block';
-                }
-            } catch (e) {
-                console.warn('loadClipboard error:', e);
-            }
-        }
-
-        async function copySharedClipboardToSystem(buttonEl) {
-            const dedEl = $('#clipboard-text-dedicated');
-            const hubEl = $('#clipboard-text');
-            const text = (dedEl ? dedEl.value : (hubEl ? hubEl.value : '')) || '';
-
-            let success = false;
-            if (isElectron) {
-                try {
-                    const { clipboard } = require('electron');
-                    if (clipboard) {
-                        clipboard.writeText(text);
-                        success = true;
-                    }
-                } catch (e) { }
-            }
-
-            if (!success && navigator.clipboard && window.isSecureContext) {
-                try {
-                    await navigator.clipboard.writeText(text);
-                    success = true;
-                } catch (e) { }
-            }
-
-            if (!success) {
-                fallbackCopy(text);
-                success = true;
-            }
-
-            if (buttonEl) {
-                const orig = buttonEl.innerHTML;
-                buttonEl.innerHTML = 'Copied! ✨';
-                setTimeout(() => { buttonEl.innerHTML = orig; }, 1400);
-            }
-            triggerNotificationAlert('📋 Copied to PC Clipboard');
-        }
-
-        async function pasteFromSystemToSharedClipboard(buttonEl) {
-            let text = '';
-            if (isElectron) {
-                try {
-                    const { clipboard } = require('electron');
-                    if (clipboard) text = clipboard.readText();
-                } catch (e) { }
-            }
-            if (!text && navigator.clipboard && navigator.clipboard.readText) {
-                try {
-                    text = await navigator.clipboard.readText();
-                } catch (e) { }
-            }
-
-            if (text) {
-                const dedEl = $('#clipboard-text-dedicated');
-                const hubEl = $('#clipboard-text');
-                if (dedEl) dedEl.value = text;
-                if (hubEl) hubEl.value = text;
-                updateClipboardStats(text);
-                clipboardDirty = false;
-                await saveClipboardText();
-                if (buttonEl) {
-                    const orig = buttonEl.innerHTML;
-                    buttonEl.innerHTML = 'Pasted! ✨';
-                    setTimeout(() => { buttonEl.innerHTML = orig; }, 1400);
-                }
-                triggerNotificationAlert('📋 Pasted & Synced to Shared Clipboard');
-            } else {
-                triggerNotificationAlert('⚠️ System Clipboard is empty');
-            }
-        }
-
-        async function clearSharedClipboard() {
-            const hubEl = $('#clipboard-text');
-            const dedEl = $('#clipboard-text-dedicated');
-            if (hubEl) hubEl.value = '';
-            if (dedEl) dedEl.value = '';
-            updateClipboardStats('');
-            clipboardDirty = false;
-            try {
-                await apiFetch('/api/clipboard', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: '', updatedBy: isElectron ? 'Windows PC' : 'Web Companion' })
-                });
-                loadClipboard();
-                triggerNotificationAlert('🧹 Clipboard Cleared');
+                $('#clipboard-meta').textContent = data.updatedBy ? `Last edited by ${data.updatedBy}` : 'Text sharing sync block';
             } catch (e) { }
         }
 
         async function tryAutoReadClipboard() {
             if (isElectron) return;
-            if (localStorage.getItem('fylo-clipboard-sync-enabled') === 'false') return;
+            if (localStorage.getItem('fylo-clipboard-sync-enabled') !== 'true') return;
             try {
                 if (navigator.clipboard && navigator.clipboard.readText) {
                     const text = await navigator.clipboard.readText();
-                    const hubEl = $('#clipboard-text');
-                    if (text && (!hubEl || text !== hubEl.value)) {
-                        if (hubEl) hubEl.value = text;
-                        const dedEl = $('#clipboard-text-dedicated');
-                        if (dedEl) dedEl.value = text;
-                        updateClipboardStats(text);
+                    if (text && text !== clipboardEl.value) {
+                        clipboardEl.value = text;
                         await apiFetch('/api/clipboard', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ text, updatedBy: 'Web Companion' })
+                            body: JSON.stringify({ text })
                         });
                         loadClipboard();
                     }
                 }
             } catch (e) {
-                console.warn("Auto-read clipboard notice:", e.message);
+                console.warn("Auto-read clipboard failed:", e);
             }
         }
 
@@ -8850,39 +8769,47 @@
             }
         });
 
-        // Wire inputs with debouncing
-        if (clipboardEl) {
-            clipboardEl.addEventListener('input', () => {
-                clipboardDirty = true;
-                const dedEl = $('#clipboard-text-dedicated');
-                if (dedEl) {
-                    dedEl.value = clipboardEl.value;
-                    updateClipboardStats(dedEl.value);
-                }
-                clearTimeout(clipboardSaveTimer);
-                clipboardSaveTimer = setTimeout(saveClipboardText, 450);
-            });
-        }
+        clipboardEl.addEventListener('input', () => {
+            clipboardDirty = true;
+            clearTimeout(clipboardSaveTimer);
+            clipboardSaveTimer = setTimeout(async () => {
+                try {
+                    await apiFetch('/api/clipboard', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: clipboardEl.value })
+                    });
+                    clipboardDirty = false;
+                    loadClipboard();
+                } catch (e) { }
+            }, 500);
+        });
 
-        if (dedicatedClipboardEl) {
-            dedicatedClipboardEl.addEventListener('input', () => {
-                clipboardDirty = true;
-                const hubEl = $('#clipboard-text');
-                if (hubEl) hubEl.value = dedicatedClipboardEl.value;
-                updateClipboardStats(dedicatedClipboardEl.value);
-                clearTimeout(clipboardSaveTimer);
-                clipboardSaveTimer = setTimeout(saveClipboardText, 450);
-            });
-        }
+        $('#clipboard-clear').addEventListener('click', async () => {
+            clipboardEl.value = '';
+            try {
+                await apiFetch('/api/clipboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: '' })
+                });
+                loadClipboard();
+                triggerNotificationAlert('🧹 Clipboard Cleared');
+            } catch (e) { }
+        });
 
-        // Wire button listeners for Hub
-        $('#clipboard-clear')?.addEventListener('click', clearSharedClipboard);
-        $('#clipboard-copy')?.addEventListener('click', function () { copySharedClipboardToSystem(this); });
-
-        // Wire button listeners for Dedicated View
-        $('#clipboard-clear-dedicated')?.addEventListener('click', clearSharedClipboard);
-        $('#clipboard-copy-dedicated')?.addEventListener('click', function () { copySharedClipboardToSystem(this); });
-        $('#clipboard-paste-dedicated')?.addEventListener('click', function () { pasteFromSystemToSharedClipboard(this); });
+        $('#clipboard-copy').addEventListener('click', () => {
+            const text = clipboardEl.value;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    handleCopySuccess();
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        });
 
         function fallbackCopy(text) {
             const tmp = document.createElement('textarea');
@@ -8902,9 +8829,8 @@
         }
 
         function handleCopySuccess() {
-            const btn = $('#clipboard-copy');
-            if (btn) btn.textContent = 'Copied!';
-            setTimeout(() => { if (btn) btn.textContent = 'Copy'; }, 1500);
+            $('#clipboard-copy').textContent = 'copied!';
+            setTimeout(() => { $('#clipboard-copy').textContent = '📋 Copy to Device'; }, 1200);
         }
 
         async function kickDevice(id) {
@@ -10886,8 +10812,49 @@
         });
 
         // ==========================================
-        // Dedicated Live Clipboard wired via Unified Engine above
+        // Dedicated Live Clipboard Logic
+        // ==========================================
+        const dedicatedClipboardEl = $('#clipboard-text-dedicated');
+        function updateClipboardStats(text) {
+            const stats = $('#clipboard-stats');
+            if (!stats) return;
+            const len = (text || '').length;
+            const words = (text || '').trim() ? (text || '').trim().split(/\s+/).length : 0;
+            stats.textContent = `${len} characters • ${words} words`;
+        }
 
+        if (dedicatedClipboardEl) {
+            dedicatedClipboardEl.addEventListener('input', () => {
+                clipboardDirty = true;
+                if (clipboardEl) clipboardEl.value = dedicatedClipboardEl.value;
+                updateClipboardStats(dedicatedClipboardEl.value);
+                clearTimeout(clipboardSaveTimer);
+                clipboardSaveTimer = setTimeout(saveClipboardText, 500);
+            });
+        }
+
+        $('#clipboard-copy-dedicated')?.addEventListener('click', async () => {
+            const text = dedicatedClipboardEl ? dedicatedClipboardEl.value : '';
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(text);
+                const btn = $('#clipboard-copy-dedicated');
+                if (btn) {
+                    btn.textContent = 'Copied! ✨';
+                    setTimeout(() => (btn.textContent = '📋 Copy to PC Clipboard'), 1200);
+                }
+            }
+        });
+
+        $('#clipboard-clear-dedicated')?.addEventListener('click', async () => {
+            if (dedicatedClipboardEl) dedicatedClipboardEl.value = '';
+            if (clipboardEl) clipboardEl.value = '';
+            updateClipboardStats('');
+            await apiFetch('/api/clipboard', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: '' })
+            });
+        });
 
         // ==========================================
         // Admin Change Password Logic
@@ -11943,7 +11910,7 @@
                 await loadClipboard();
                 await loadPCQuickAccess();
                 await loadDashboardData();
-                
+                if (typeof initPcWebShareHub === 'function') initPcWebShareHub();
                 await initSettingsFolder();
                 initSettingsClipboardSync();
                 initSettingsClientName();
