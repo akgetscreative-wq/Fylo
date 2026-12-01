@@ -7579,6 +7579,27 @@
         // ==========================================
         // Web Share removed (pure fast LAN & Hotspot)
 
+        async function apiFetch(url, opts = {}) {
+            opts.headers = opts.headers || {};
+            if (typeof sessionId !== 'undefined') {
+                opts.headers['x-session-id'] = sessionId;
+            }
+            const customName = localStorage.getItem('fylo-client-name');
+            if (customName) {
+                opts.headers['x-client-name'] = encodeURIComponent(customName.trim());
+            }
+            const res = await fetch(url, opts);
+            if (res.status === 403) {
+                let body = {};
+                try { body = await res.json(); } catch { }
+                if (body.error === 'kicked') {
+                    if (typeof showKicked === 'function') showKicked();
+                    throw new Error('kicked');
+                }
+            }
+            return res;
+        }
+
         async function loadNetworkInfo() {
             try {
                 const qrRes = await apiFetch('/api/qrcode');
