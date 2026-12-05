@@ -12437,6 +12437,8 @@
         window.allowDeviceSecurity = async function () {
             const modal = document.getElementById('device-security-modal');
             const dev = window._pendingSecurityDevice;
+            window._pendingSecurityDevice = null;
+            if (modal) modal.classList.remove('active');
             if (dev) {
                 const devId = dev.id || dev.ip;
                 window._sessionAuthorizedDevices.add(devId);
@@ -12463,13 +12465,13 @@
                     fetchAndRenderPhoneRecents(true);
                 }
             }
-            window._pendingSecurityDevice = null;
-            if (modal) modal.classList.remove('active');
         };
 
         window.denyDeviceSecurity = async function () {
             const modal = document.getElementById('device-security-modal');
             const dev = window._pendingSecurityDevice;
+            window._pendingSecurityDevice = null;
+            if (modal) modal.classList.remove('active');
             if (dev) {
                 try {
                     await apiFetch('/api/security/authorize', {
@@ -12483,21 +12485,6 @@
                     kickDevice(dev.id);
                 }
             }
-            window._pendingSecurityDevice = null;
-            if (modal) modal.classList.remove('active');
-        };
-
-        window.denyDeviceSecurity = function () {
-            const modal = document.getElementById('device-security-modal');
-            const dev = window._pendingSecurityDevice;
-            if (dev) {
-                showToast(`Blocked file sharing for ${dev.name || 'device'}`, 'warning');
-                if (typeof kickDevice === 'function' && dev.id) {
-                    kickDevice(dev.id);
-                }
-            }
-            window._pendingSecurityDevice = null;
-            if (modal) modal.classList.remove('active');
         };
 
 

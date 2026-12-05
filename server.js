@@ -149,6 +149,9 @@ function isClientAuthorized(req) {
 function requireClientAuthorized(req, res, next) {
     if (isClientAuthorized(req)) return next();
     const cleanIp = (req.socket.remoteAddress || req.ip || '').replace(/^::ffff:/, '').trim();
+    if (blockedDevices[cleanIp]) {
+        return res.status(403).json({ error: 'Device blocked by PC host.' });
+    }
     const devName = req.query.deviceName || req.headers['x-device-name'] || (mobileDevices[cleanIp]?.name) || (devices[cleanIp]?.name) || 'Remote Device';
     const devModel = req.query.model || req.headers['x-device-model'] || (mobileDevices[cleanIp]?.model) || 'LAN Client';
 
@@ -680,8 +683,9 @@ app.post('/api/security/authorize', (req, res) => {
     const targetKey = (ip || id || '').replace(/^::ffff:/, '').trim();
     if (!targetKey) return res.status(400).json({ error: 'Missing target identifier' });
 
-    const pending = pendingAuthRequests[targetKey];
+    const pending = pendingAuthRequests[targetKey] || (id ? pendingAuthRequests[id] : null);
     delete pendingAuthRequests[targetKey];
+    if (id) delete pendingAuthRequests[id];
 
     if (allow) {
         authorizedDevices[targetKey] = true;
