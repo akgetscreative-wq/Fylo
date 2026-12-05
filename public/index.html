@@ -7893,6 +7893,8 @@
                 lastFilesJSON = stateCheck;
 
                 const files = sortExplorerItems(filesList, hubSortBy, hubSortOrder);
+                window.latestSharedFiles = Array.isArray(files) ? files : [];
+                renderDashboardSharedList();
                 const gallery = $('#gallery');
 
                 if (!Array.isArray(files)) return;
@@ -7997,6 +7999,69 @@
                 }
             } catch (e) { }
         }
+
+
+        window.latestSharedFiles = [];
+        function renderDashboardSharedList() {
+            const listEl = $('#dash-shared-list');
+            const countEl = $('#dash-shared-count');
+            const saveAllBtn = $('#dash-save-all-btn');
+            if (!listEl) return;
+
+            const files = Array.isArray(window.latestSharedFiles) ? window.latestSharedFiles : [];
+            if (countEl) countEl.textContent = files.length + (files.length === 1 ? ' item' : ' items');
+            if (saveAllBtn) saveAllBtn.style.display = files.length > 0 ? 'inline-flex' : 'none';
+
+            if (files.length === 0) {
+                listEl.innerHTML = '<div class="dash-empty-inline">No files shared yet. Drop files above or send from your phone.</div>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            for (const f of files.slice(0, 30)) {
+                const isFolder = f.type === 'folder';
+                const isDownloaded = localStorage.getItem('fylo-downloaded-' + f.id) === 'true';
+                const row = document.createElement('div');
+                row.className = 'queue-item-row';
+                row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); margin-bottom:8px;';
+                row.innerHTML = `
+                    <div style="width:34px; height:34px; border-radius:10px; background:var(--accent-bg); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;">
+                        ${isFolder ? '📁' : '📄'}
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-weight:700; font-size:0.85rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            ${escapeHtml(f.name)} ${isDownloaded ? '<span style="color:var(--accent-lime); font-size:0.72rem;">✓ Saved</span>' : ''}
+                        </div>
+                        <div style="font-size:0.72rem; color:var(--text-light);">
+                            ${escapeHtml(f.uploadedBy || 'LAN Device')} • ${escapeHtml(f.sizeLabel || '')}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-accent dash-row-save" style="padding:5px 11px; border-radius:10px; font-size:0.75rem; font-weight:800; flex-shrink:0;">
+                        ⬇️ Save
+                    </button>
+                    <button type="button" class="btn btn-sm dash-row-del" style="padding:5px 8px; border-radius:10px; font-size:0.75rem; background:var(--danger); color:var(--danger-text); border:none; flex-shrink:0;" title="Remove">
+                        ✕
+                    </button>
+                `;
+                row.querySelector('.dash-row-save').addEventListener('click', () => {
+                    initializeDownload(f.id, f.name, f.size);
+                });
+                row.querySelector('.dash-row-del').addEventListener('click', async () => {
+                    await apiFetch(`/api/files/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+                    memoryRegistry.delete(f.id);
+                    loadFiles();
+                });
+                listEl.appendChild(row);
+            }
+        }
+
+        $('#dash-save-all-btn')?.addEventListener('click', async () => {
+            const files = Array.isArray(window.latestSharedFiles) ? window.latestSharedFiles : [];
+            for (const f of files) {
+                await initializeDownload(f.id, f.name, f.size);
+                await new Promise(r => setTimeout(r, 450));
+            }
+        });
 
         $('#save-all-btn').addEventListener('click', async () => {
             try {

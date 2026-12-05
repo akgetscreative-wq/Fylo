@@ -1548,7 +1548,7 @@ app.patch('/api/settings', (req, res) => {
 // Register mobile device on QR scan handshake
 app.post('/api/mobile/connect', (req, res) => {
     try {
-        const { deviceId, deviceName, model, ip, port, authToken, readOnly, storage, battery, allowFullPhoneAccess } = req.body || {};
+        const { deviceId, deviceName, model, ip, port, authToken, phoneAuthToken, readOnly, storage, battery, allowFullPhoneAccess } = req.body || {};
 
         if (!deviceId) {
             return res.status(400).json({ error: 'Missing device information' });
@@ -1634,6 +1634,7 @@ app.post('/api/mobile/connect', (req, res) => {
             model: model || 'Android Device',
             ip: resolvedIp,
             port: phonePort,
+            phoneAuthToken: phoneAuthToken || '',
             readOnly: readOnly !== undefined ? readOnly : true,
             allowFullPhoneAccess: allowFullPhoneAccess !== undefined ? !!allowFullPhoneAccess : true,
             storage: storage || { total: 0, free: 0 },
@@ -1979,7 +1980,8 @@ app.get('/api/mobile/fs/list', (req, res) => {
     }
 
     device.lastActive = Date.now();
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/list?path=${encodeURIComponent(dirPath || '')}&auth=${secretToken}`;
+        if (req.body && req.body.phoneAuthToken) device.phoneAuthToken = req.body.phoneAuthToken;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/list?path=${encodeURIComponent(dirPath || '')}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
     const request = http.get(targetUrl, (remoteRes) => {
         let data = '';
@@ -2033,7 +2035,7 @@ app.get('/api/mobile/fs/recent', (req, res) => {
     }
 
     device.lastActive = Date.now();
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/recent?limit=${encodeURIComponent(limit || 30)}&auth=${secretToken}`;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/recent?limit=${encodeURIComponent(limit || 30)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
     const request = http.get(targetUrl, (remoteRes) => {
         let data = '';
@@ -2083,7 +2085,7 @@ app.get('/api/mobile/fs/file', (req, res) => {
 
     device.lastActive = Date.now();
     const fileName = path.basename(filePath || 'file');
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${secretToken}`;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
     const headers = {};
     if (req.headers.range) {
@@ -2143,7 +2145,7 @@ app.get('/api/mobile/fs/thumbnail', (req, res) => {
         return res.status(403).send('Full phone storage sharing is disabled by phone user.');
     }
 
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/thumbnail?path=${encodeURIComponent(filePath)}&auth=${secretToken}`;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/thumbnail?path=${encodeURIComponent(filePath)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
     const request = http.get(targetUrl, (remoteRes) => {
         res.status(remoteRes.statusCode);
         if (remoteRes.headers['content-type']) {
@@ -2186,7 +2188,7 @@ app.post('/api/mobile/fs/download-direct', (req, res) => {
         fs.mkdirSync(downloadFolder, { recursive: true });
     } catch (e) {}
     const saveDestination = path.join(downloadFolder, cleanFileName);
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${secretToken}`;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
     const fileStream = fs.createWriteStream(saveDestination);
     let entry = null;
@@ -2319,7 +2321,7 @@ app.post('/api/mobile/fs/upload-direct', (req, res) => {
     try {
         const fileName = path.basename(filePath);
         const stat = fs.statSync(filePath);
-        const targetUrl = `http://${device.ip}:${device.port}/api/fs/upload?name=${encodeURIComponent(fileName)}&dir=${encodeURIComponent(targetDir || '')}&auth=${secretToken}`;
+        const targetUrl = `http://${device.ip}:${device.port}/api/fs/upload?name=${encodeURIComponent(fileName)}&dir=${encodeURIComponent(targetDir || '')}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
         const reqOptions = {
             method: 'POST',
@@ -2393,7 +2395,7 @@ app.post('/api/mobile/fs/upload-stream', (req, res) => {
         return res.status(404).json({ error: 'Mobile device not connected' });
     }
 
-    const targetUrl = `http://${device.ip}:${device.port}/api/fs/upload?name=${encodeURIComponent(fileName)}&dir=${encodeURIComponent(targetDir)}&auth=${secretToken}`;
+    const targetUrl = `http://${device.ip}:${device.port}/api/fs/upload?name=${encodeURIComponent(fileName)}&dir=${encodeURIComponent(targetDir)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
     const uploadReq = http.request(targetUrl, {
         method: 'POST',
         headers: {
@@ -2780,7 +2782,7 @@ app.post('/api/mobile/fs/download-batch', async (req, res) => {
 
     for (const filePath of paths) {
         const fileName = path.basename(filePath);
-        const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${secretToken}`;
+        const targetUrl = `http://${device.ip}:${device.port}/api/fs/file?path=${encodeURIComponent(filePath)}&auth=${encodeURIComponent(device.phoneAuthToken || secretToken)}`;
 
         await new Promise((resolve) => {
             const getReq = http.get(targetUrl, (fileRes) => {
@@ -3266,7 +3268,9 @@ function createWindow() {
         }
         let fileId = decodeURIComponent(fileIdRaw);
         activeDownloads[fileId] = item;
-        item.setSavePath(path.join(downloadFolder, item.getFilename()));
+        try { fs.mkdirSync(downloadFolder, { recursive: true }); } catch (e) {}
+        const safeDlName = (item.getFilename() || "fylo_download").replace(/[<>:"/\\|?*]/g, "_");
+        item.setSavePath(path.join(downloadFolder, safeDlName));
 
         item.on('updated', (event, state) => {
             if (state === 'progressing') {

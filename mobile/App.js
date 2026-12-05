@@ -216,6 +216,7 @@ export default function App() {
               model: phoneModelName,
               ip: deviceIp,
               port: serverPort,
+              phoneAuthToken: localAuthToken,
             }),
           },
           3500
@@ -240,6 +241,7 @@ export default function App() {
                 ip: deviceIp,
                 port: serverPort,
                 authToken: pcAuthToken || 'lan',
+                phoneAuthToken: localAuthToken,
                 readOnly: readOnlyMode,
                 allowFullPhoneAccess,
               }),
@@ -477,6 +479,7 @@ export default function App() {
             ip: deviceIp,
             port: serverPort,
             authToken: token || 'lan',
+            phoneAuthToken: localAuthToken,
             readOnly: readOnlyMode,
             allowFullPhoneAccess,
           }),
