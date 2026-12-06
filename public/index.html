@@ -7579,6 +7579,48 @@
         // ==========================================
         // Web Share removed (pure fast LAN & Hotspot)
 
+
+        // ==========================================
+        // UNIFIED TOAST & NOTIFICATION HELPERS
+        // ==========================================
+        window.showToast = function (message, type = 'info') {
+            if (!message) return;
+            try {
+                let container = document.getElementById('fylo-toast-container');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'fylo-toast-container';
+                    container.className = 'fylo-toast-container';
+                    container.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:360px;';
+                    document.body.appendChild(container);
+                }
+                const toast = document.createElement('div');
+                const bgMap = {
+                    success: 'rgba(16, 185, 129, 0.94)',
+                    download: 'rgba(0, 240, 255, 0.94)',
+                    upload: 'rgba(139, 92, 246, 0.94)',
+                    warning: 'rgba(245, 158, 11, 0.94)',
+                    error: 'rgba(239, 68, 68, 0.94)',
+                    info: 'rgba(30, 41, 59, 0.95)'
+                };
+                const isLightText = type !== 'download' && type !== 'warning';
+                toast.style.cssText = `background:${bgMap[type] || bgMap.info};color:${isLightText ? '#fff' : '#050811'};padding:10px 16px;border-radius:12px;font-weight:700;font-size:0.84rem;box-shadow:0 10px 28px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(12px);pointer-events:auto;transition:opacity 0.25s ease,transform 0.25s ease;`;
+                toast.textContent = String(message);
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 260);
+                }, 3000);
+            } catch (e) {
+                console.log('[Toast]', message);
+            }
+        };
+
+        window.triggerNotificationAlert = function (message, type = 'info') {
+            window.showToast(message, type);
+        };
+
         async function apiFetch(url, opts = {}) {
             opts.headers = opts.headers || {};
             if (typeof sessionId !== 'undefined') {
