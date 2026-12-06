@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Modal,
   View,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   TextInput,
   ScrollView,
   Image,
   StyleSheet,
   ActivityIndicator,
   NativeModules,
+  PanResponder,
 } from 'react-native';
 import { COLORS, RADII } from '../theme';
 
@@ -33,6 +35,15 @@ export default function PairModal({
   const [manualInput, setManualInput] = useState('');
   const [qrBase64, setQrBase64] = useState('');
   const [connecting, setConnecting] = useState(false);
+
+  const sheetPan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gs) => gs.dy > 12 && Math.abs(gs.dy) > Math.abs(gs.dx),
+      onPanResponderRelease: (_, gs) => {
+        if (gs.dy > 60) onClose();
+      },
+    })
+  ).current;
 
   useEffect(() => {
     if (!visible || tab !== 'hotspot') return;
@@ -76,9 +87,14 @@ export default function PairModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.header}>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.backdrop}>
+          <TouchableWithoutFeedback>
+            <View style={styles.sheet}>
+              <View {...sheetPan.panHandlers} style={{ alignItems: 'center', paddingBottom: 8 }}>
+                <View style={{ width: 42, height: 4, borderRadius: 2, backgroundColor: COLORS.textDim, marginBottom: 8 }} />
+              </View>
+              <View style={styles.header}>
             <Text style={styles.headerTitle}>Connect Device</Text>
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
               <Text style={styles.closeText}>✕</Text>
@@ -202,8 +218,10 @@ export default function PairModal({
               </TouchableOpacity>
             </View>
           )}
+            </View>
+          </TouchableWithoutFeedback>
         </View>
-      </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 }

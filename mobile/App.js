@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   ScrollView,
   StyleSheet,
   StatusBar,
@@ -16,6 +17,7 @@ import {
   Switch,
   ActivityIndicator,
   Platform,
+  PanResponder,
 } from 'react-native';
 import { COLORS, RADII } from './src/theme';
 import {
@@ -98,13 +100,51 @@ export default function App() {
   const lastSeenClipRef = useRef('');
 
   const lastBackPressRef = useRef(0);
+  const lastToastRef = useRef({ msg: '', time: 0 });
+  const bannerTimerRef = useRef(null);
 
   const showToast = useCallback((msg) => {
     if (!msg) return;
+    const now = Date.now();
+    if (lastToastRef.current.msg === msg && now - lastToastRef.current.time < 4000) {
+      return;
+    }
+    lastToastRef.current = { msg, time: now };
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2600);
+    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2800);
   }, []);
+
+  const toastPan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 10 || Math.abs(gs.dy) > 10,
+      onPanResponderRelease: (_, gs) => {
+        if (Math.abs(gs.dx) > 35 || gs.dy > 20) {
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+          setToastMsg('');
+        }
+      },
+    })
+  ).current;
+
+  const settingsPan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gs) => gs.dy > 12 && Math.abs(gs.dy) > Math.abs(gs.dx),
+      onPanResponderRelease: (_, gs) => {
+        if (gs.dy > 60) setSettingsModalVisible(false);
+      },
+    })
+  ).current;
+
+  useEffect(() => {
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    if (transferBanner) {
+      bannerTimerRef.current = setTimeout(() => setTransferBanner(''), 8000);
+    }
+    return () => {
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    };
+  }, [transferBanner]);
 
   // 1. INITIALIZATION (Insets, Server Info, Saved Pairing, Discovery)
   useEffect(() => {
@@ -163,14 +203,17 @@ export default function App() {
 
     const subDisc = DeviceEventEmitter.addListener('onDeviceDiscovered', (dev) => {
       if (!dev?.ip) return;
+      const now = Date.now();
       setDiscoveredDevices((prev) => {
-        const idx = prev.findIndex((x) => x.ip === dev.ip);
+        const fresh = prev.filter((x) => !x.lastSeen || now - x.lastSeen < 30000);
+        const idx = fresh.findIndex((x) => x.ip === dev.ip);
+        const entry = { ...dev, lastSeen: now };
         if (idx >= 0) {
-          const copy = [...prev];
-          copy[idx] = { ...copy[idx], ...dev };
+          const copy = [...fresh];
+          copy[idx] = { ...copy[idx], ...entry };
           return copy;
         }
-        return [dev, ...prev];
+        return [entry, ...fresh];
       });
     });
 
@@ -868,6 +911,9 @@ export default function App() {
           <Text style={styles.transferText} numberOfLines={1}>
             {transferBanner}
           </Text>
+          <TouchableOpacity onPress={() => setTransferBanner('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Text style={{ color: COLORS.textMuted, fontSize: 13, fontWeight: '800' }}>✕</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -1162,10 +1208,23 @@ export default function App() {
         })}
       </View>
 
-      {/* TOAST */}
+      {/* SWIPABLE & TAPPABLE TOAST */}
       {!!toastMsg && (
-        <View style={[styles.toast, { bottom: bottomInset + 76 }]} pointerEvents="none">
-          <Text style={styles.toastText}>{toastMsg}</Text>
+        <View
+          {...toastPan.panHandlers}
+          style={[styles.toast, { bottom: bottomInset + 76 }]}
+        >
+          <TouchableOpacity
+            onPress={() => {
+              if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+              setToastMsg('');
+            }}
+            activeOpacity={0.85}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+          >
+            <Text style={styles.toastText}>{toastMsg}</Text>
+            <Text style={{ color: COLORS.textMuted, fontSize: 12, fontWeight: '800' }}>✕</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -1212,9 +1271,14 @@ export default function App() {
         animationType="slide"
         onRequestClose={() => setSettingsModalVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.settingsSheet}>
-            <View style={styles.settingsHeader}>
+        <TouchableWithoutFeedback onPress={() => setSettingsModalVisible(false)}>
+          <View style={styles.modalBackdrop}>
+            <TouchableWithoutFeedback>
+              <View style={styles.settingsSheet}>
+                <View {...settingsPan.panHandlers} style={{ alignItems: 'center', paddingBottom: 8 }}>
+                  <View style={{ width: 42, height: 4, borderRadius: 2, backgroundColor: COLORS.textDim, marginBottom: 8 }} />
+                </View>
+                <View style={styles.settingsHeader}>
               <Text style={styles.settingsTitle}>Settings</Text>
               <TouchableOpacity
                 style={styles.closeBtn}
@@ -1287,8 +1351,10 @@ export default function App() {
             </TouchableOpacity>
 
             <Text style={styles.versionFoot}>Fylo Mobile v4.6.0 • Fast LAN & Hotspot</Text>
+              </View>
+            </TouchableWithoutFeedback>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </Modal>
     </View>
   );

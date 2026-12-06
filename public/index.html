@@ -7583,9 +7583,16 @@
         // ==========================================
         // UNIFIED TOAST & NOTIFICATION HELPERS
         // ==========================================
+        window._toastDedupMap = window._toastDedupMap || new Map();
         window.showToast = function (message, type = 'info') {
             if (!message) return;
             try {
+                const msgStr = String(message);
+                const now = Date.now();
+                const lastShown = window._toastDedupMap.get(msgStr) || 0;
+                if (now - lastShown < 3500) return;
+                window._toastDedupMap.set(msgStr, now);
+
                 let container = document.getElementById('fylo-toast-container');
                 if (!container) {
                     container = document.createElement('div');
@@ -7594,6 +7601,12 @@
                     container.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:360px;';
                     document.body.appendChild(container);
                 }
+
+                // Cap max visible toasts to 3
+                while (container.children.length >= 3) {
+                    container.firstChild.remove();
+                }
+
                 const toast = document.createElement('div');
                 const bgMap = {
                     success: 'rgba(16, 185, 129, 0.94)',
@@ -7604,14 +7617,52 @@
                     info: 'rgba(30, 41, 59, 0.95)'
                 };
                 const isLightText = type !== 'download' && type !== 'warning';
-                toast.style.cssText = `background:${bgMap[type] || bgMap.info};color:${isLightText ? '#fff' : '#050811'};padding:10px 16px;border-radius:12px;font-weight:700;font-size:0.84rem;box-shadow:0 10px 28px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(12px);pointer-events:auto;transition:opacity 0.25s ease,transform 0.25s ease;`;
-                toast.textContent = String(message);
-                container.appendChild(toast);
-                setTimeout(() => {
+                toast.style.cssText = `background:${bgMap[type] || bgMap.info};color:${isLightText ? '#fff' : '#050811'};padding:10px 14px;border-radius:12px;font-weight:700;font-size:0.84rem;box-shadow:0 10px 28px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(12px);pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;user-select:none;transition:opacity 0.22s ease,transform 0.22s ease;`;
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = msgStr;
+                const closeSpan = document.createElement('span');
+                closeSpan.textContent = '✕';
+                closeSpan.style.cssText = 'opacity:0.7;font-size:0.78rem;font-weight:900;padding-left:4px;';
+                toast.appendChild(textSpan);
+                toast.appendChild(closeSpan);
+
+                let dismissed = false;
+                const dismissToast = (dir = 1) => {
+                    if (dismissed) return;
+                    dismissed = true;
                     toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(8px)';
-                    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 260);
-                }, 3000);
+                    toast.style.transform = `translateX(${dir * 48}px)`;
+                    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 220);
+                };
+
+                // Click to dismiss
+                toast.addEventListener('click', () => dismissToast(1));
+
+                // Horizontal swipe/drag to dismiss
+                let startX = null;
+                toast.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+                toast.addEventListener('pointermove', (e) => {
+                    if (startX === null || dismissed) return;
+                    const dx = e.clientX - startX;
+                    if (Math.abs(dx) > 6) {
+                        toast.style.transform = `translateX(${dx}px)`;
+                        toast.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 140));
+                    }
+                    if (Math.abs(dx) > 60) {
+                        dismissToast(dx > 0 ? 1 : -1);
+                    }
+                });
+                toast.addEventListener('pointerup', () => {
+                    if (!dismissed) {
+                        toast.style.transform = '';
+                        toast.style.opacity = '1';
+                    }
+                    startX = null;
+                });
+
+                container.appendChild(toast);
+                setTimeout(() => dismissToast(1), 3200);
             } catch (e) {
                 console.log('[Toast]', message);
             }
@@ -12420,6 +12471,7 @@
 
         // Device Security Authorization System
         window._pendingSecurityDevice = null;
+        window._dismissedSecurityDevices = window._dismissedSecurityDevices || new Set();
         window._sessionAuthorizedDevices = new Set();
 
         function checkDeviceSecurityAuthorization(device) {
@@ -12468,9 +12520,9 @@
                 if (res.ok) {
                     const data = await res.json();
                     const pendingList = data.pending || [];
-                    if (pendingList.length > 0 && !window._pendingSecurityDevice) {
-                        const target = pendingList[0];
-                        showDeviceSecurityPrompt(target);
+                    const nextTarget = pendingList.find(d => !window._dismissedSecurityDevices.has(d.id || d.ip));
+                    if (nextTarget && !window._pendingSecurityDevice) {
+                        showDeviceSecurityPrompt(nextTarget);
                     }
                 }
             } catch (e) { }
@@ -12512,6 +12564,7 @@
         window.denyDeviceSecurity = async function () {
             const modal = document.getElementById('device-security-modal');
             const dev = window._pendingSecurityDevice;
+            if (dev) window._dismissedSecurityDevices.add(dev.id || dev.ip);
             window._pendingSecurityDevice = null;
             if (modal) modal.classList.remove('active');
             if (dev) {
@@ -12529,6 +12582,34 @@
             }
         };
 
+
+
+        // Global Modal Backdrop Click & Escape Dismissal
+        document.getElementById('device-security-modal')?.addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'device-security-modal') {
+                if (window._pendingSecurityDevice) {
+                    window._dismissedSecurityDevices.add(window._pendingSecurityDevice.id || window._pendingSecurityDevice.ip);
+                }
+                window._pendingSecurityDevice = null;
+                e.target.classList.remove('active');
+            }
+        });
+
+        document.getElementById('admin-security-modal')?.addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'admin-security-modal') {
+                e.target.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('device-security-modal')?.classList.remove('active');
+                document.getElementById('admin-security-modal')?.classList.remove('active');
+                if (typeof closePCFileModal === 'function') closePCFileModal();
+                if (typeof closePhoneFileModal === 'function') closePhoneFileModal();
+                window._pendingSecurityDevice = null;
+            }
+        });
 
         // ==========================================================================
         // KINETIC SIMULATOR & INTERACTIVE DEMO ENGINE
